@@ -1,4 +1,11 @@
-const pages = ['pages/home/index', 'pages/login/index', 'pages/weather-detail/index', 'pages/city-search/index']
+const pages = [
+  'pages/home/index',
+  'pages/login/index',
+  'pages/weather-detail/index',
+  'pages/city-search/index',
+  'pages/email-login/index',
+  'pages/phone-login/index'
+]
 
 export default {
   pages,
