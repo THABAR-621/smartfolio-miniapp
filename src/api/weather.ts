@@ -1,0 +1,138 @@
+import Taro from '@tarojs/taro'
+import type {Weather1DResponse, Weather7DResponse, Weather15DResponse} from '../db/types'
+
+const APP_ID = process.env.TARO_APP_APP_ID || ''
+
+// 获取当日天气
+export async function getWeather1D(params: {
+  areaCn?: string
+  areaCode?: string
+  ip?: string
+  lng?: string
+  lat?: string
+}): Promise<Weather1DResponse> {
+  try {
+    const response = await Taro.request({
+      url: 'https://api-integrations.appmiaoda.com/app-8cd2jaffrojl/api-bJ0Aaln8LR51/lundear/weather1d',
+      method: 'POST',
+      header: {
+        'Content-Type': 'application/json',
+        'X-App-Id': APP_ID
+      },
+      data: {
+        ...params,
+        needalarm: '1',
+        needIndex: '1',
+        needObserve: '0',
+        need3hour: '0',
+        need1hour: '0'
+      }
+    })
+
+    if (response.statusCode !== 200) {
+      throw new Error(`请求失败: ${response.statusCode}`)
+    }
+
+    const result = response.data as Weather1DResponse
+
+    if (result.status === 999) {
+      throw new Error(result.msg || '天气API请求失败')
+    }
+
+    if (result.status !== 0) {
+      throw new Error(result.msg || '获取天气数据失败')
+    }
+
+    return result
+  } catch (error) {
+    console.error('获取当日天气失败:', error)
+    throw error
+  }
+}
+
+// 获取未来7日天气
+export async function getWeather7D(params: {areaCn?: string; areaCode?: string}): Promise<Weather7DResponse> {
+  try {
+    const response = await Taro.request({
+      url: 'https://api-integrations.appmiaoda.com/app-8cd2jaffrojl/api-Pq4DYJKyaROd/lundear/weather7d',
+      method: 'POST',
+      header: {
+        'Content-Type': 'application/json',
+        'X-App-Id': APP_ID
+      },
+      data: params
+    })
+
+    if (response.statusCode !== 200) {
+      throw new Error(`请求失败: ${response.statusCode}`)
+    }
+
+    const result = response.data as Weather7DResponse
+
+    if (result.status === 999) {
+      throw new Error(result.msg || '天气API请求失败')
+    }
+
+    if (result.status !== 0) {
+      throw new Error(result.msg || '获取天气数据失败')
+    }
+
+    return result
+  } catch (error) {
+    console.error('获取7日天气失败:', error)
+    throw error
+  }
+}
+
+// 获取未来8-15日天气
+export async function getWeather15D(params: {areaCn?: string; areaCode?: string}): Promise<Weather15DResponse> {
+  try {
+    const response = await Taro.request({
+      url: 'https://api-integrations.appmiaoda.com/app-8cd2jaffrojl/api-Pq4DYJKyaROd/lundear/weather15d',
+      method: 'POST',
+      header: {
+        'Content-Type': 'application/json',
+        'X-App-Id': APP_ID
+      },
+      data: params
+    })
+
+    if (response.statusCode !== 200) {
+      throw new Error(`请求失败: ${response.statusCode}`)
+    }
+
+    const result = response.data as Weather15DResponse
+
+    if (result.status === 999) {
+      throw new Error(result.msg || '天气API请求失败')
+    }
+
+    if (result.status !== 0) {
+      throw new Error(result.msg || '获取天气数据失败')
+    }
+
+    return result
+  } catch (error) {
+    console.error('获取8-15日天气失败:', error)
+    throw error
+  }
+}
+
+// 获取完整的15天天气预报
+export async function getWeatherFull15D(params: {
+  areaCn?: string
+  areaCode?: string
+}): Promise<{weather1d: Weather1DResponse; weather7d: Weather7DResponse; weather15d: Weather15DResponse}> {
+  try {
+    const [weather1d, weather7d, weather15d] = await Promise.all([
+      getWeather1D(params),
+      getWeather7D(params),
+      getWeather15D(params)
+    ])
+
+    return {weather1d, weather7d, weather15d}
+  } catch (error) {
+    console.error('获取完整15天天气失败:', error)
+    throw error
+  }
+}

@@ -1,25 +1,17 @@
-const pages = ['pages/home/index', 'pages/login/index']
+const pages = ['pages/home/index', 'pages/login/index', 'pages/weather-detail/index', 'pages/city-search/index']
 
-//  To fully leverage TypeScript's type safety and ensure its correctness, always enclose the configuration object within the global defineAppConfig helper function.
-export default defineAppConfig({
+export default {
   pages,
-  tabBar: {
-    // at least two items are required
-    list: [
-      {
-        pagePath: 'pages/home/index',
-        text: 'Home'
-      }
-      // {
-      //     pagePath: 'pages/welcome/index',
-      //     text: 'welcome'
-      // }
-    ]
-  },
   window: {
-    backgroundTextStyle: 'light',
-    navigationBarBackgroundColor: '#fff',
-    navigationBarTitleText: 'WeChat',
-    navigationBarTextStyle: 'black'
-  }
-})
+    backgroundTextStyle: 'light' as const,
+    navigationBarBackgroundColor: '#0080FF',
+    navigationBarTitleText: '天气通',
+    navigationBarTextStyle: 'white' as const
+  },
+  permission: {
+    'scope.userLocation': {
+      desc: '您的位置信息将用于获取当前位置的天气预报'
+    }
+  },
+  requiredPrivateInfos: ['getLocation']
+}

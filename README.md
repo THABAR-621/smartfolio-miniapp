@@ -1,55 +1,215 @@
-# Project Overview
+# 天气通 - 智能天气预报微信小程序
 
-This repository is a Taro + React + TypeScript starter project for WeChat Mini-Programs and mobile H5, styled with Tailwind CSS and managed via pnpm.
-This document explains how to set up your local environment, develop, test, lint, and build the project.
+一款简洁明了的天气预报微信小程序，提供15天天气预报信息，集成智能AI助理功能，在气象灾害或气温骤变时提供贴心提醒。
+
+## 项目特点
+
+- 🌤️ **15天天气预报** - 提供详细的15天天气预报信息
+- 🤖 **AI智能助理** - 集成文心大模型，提供智能天气建议和生活提醒
+- 🎨 **动态背景** - 根据当前天气状况自动切换背景
+- 📍 **位置服务** - 自动获取当前位置天气，支持多城市切换
+- 🔐 **多种登录方式** - 支持微信授权登录和用户名密码登录
+- 💾 **数据持久化** - 使用Supabase存储用户数据和城市收藏
+
+## 技术栈
+
+- **前端框架**: Taro + React + TypeScript
+- **样式方案**: Tailwind CSS
+- **状态管理**: Zustand
+- **后端服务**: Supabase (数据库 + 认证 + Edge Functions)
+- **AI服务**: 文心大模型
+- **天气API**: 天气预报API、未来7日天气预报API、未来8-15日天气预报API
+
+## 项目结构
+
+```
+├── src/
+│   ├── api/                        # API调用封装
+│   │   ├── weather.ts              # 天气API
+│   │   └── ai.ts                   # AI助理API
+│   ├── app.config.ts               # Taro应用配置
+│   ├── app.scss                    # 全局样式和主题配置
+│   ├── app.tsx                     # 应用入口
+│   ├── client/
+│   │   └── supabase.ts             # Supabase客户端配置
+│   ├── db/                         # 数据库操作
+│   │   ├── api.ts                  # 数据库API封装
+│   │   └── types.ts                # 数据类型定义
+│   ├── pages/                      # 页面组件
+│   │   ├── home/                   # 主页面（当前天气）
+│   │   ├── login/                  # 登录页面
+│   │   ├── weather-detail/         # 15天天气详情
+│   │   └── city-search/            # 城市搜索
+│   ├── store/                      # 全局状态管理
+│   │   ├── auth.ts                 # 认证状态
+│   │   └── weather.ts              # 天气数据状态
+│   └── utils/
+│       └── weatherBackground.ts    # 天气背景工具函数
+├── supabase/
+│   ├── functions/                  # Edge Functions
+│   │   └── wechat-miniprogram-login/  # 微信小程序登录
+│   └── migrations/                 # 数据库迁移文件
+└── README.md
+```
+
+## 功能说明
+
+### 1. 主页面
+- 显示当前位置的实时天气信息
+- 动态背景根据天气和时间自动切换
+- AI助理自动生成天气建议
+- 显示今日详细信息（风向、湿度、日出日落等）
+- 底部导航按钮快速切换到其他页面
+
+### 2. 15天天气详情页面
+- 显示完整的15天天气预报
+- 支持多种视图模式切换：
+  - 降水模式
+  - 温度模式
+  - 空气质量模式
+  - 风速模式
+
+### 3. 城市搜索页面
+- 搜索城市功能
+- 热门城市快速选择
+- 获取当前位置
+- 所有城市列表浏览
+
+### 4. 登录功能
+- 微信授权登录（小程序环境）
+- 用户名密码登录（支持H5和小程序）
+- 自动注册新用户
+- 登录状态持久化
+
+### 5. AI智能助理
+- 根据当前天气自动生成出行建议
+- 气象灾害预警分析
+- 温度变化提醒和穿衣建议
+- 生活指数建议
+
+## 安装和运行
+
+### 1. 安装依赖
+```bash
+pnpm install
+```
+
+### 2. 配置环境变量
+项目已自动配置好Supabase连接，无需手动修改`.env`文件。
+
+### 3. 配置微信小程序登录（可选）
+如需使用微信登录功能，需要在Supabase后台配置以下环境变量：
+- `WECHAT_MINIPROGRAM_LOGIN_APP_ID`: 微信小程序AppID
+- `WECHAT_MINIPROGRAM_LOGIN_APP_SECRET`: 微信小程序AppSecret
+
+### 4. 代码检查
+```bash
+pnpm run lint
+```
+
+## 数据库结构
+
+### profiles表
+存储用户基本信息：
+- `id`: 用户ID（关联auth.users）
+- `openid`: 微信OpenID
+- `username`: 用户名
+- `nickname`: 昵称
+- `avatar_url`: 头像URL
+
+### favorite_cities表
+存储用户收藏的城市：
+- `id`: 记录ID
+- `user_id`: 用户ID
+- `city_name`: 城市名称
+- `area_code`: 地区代码
+- `is_current_location`: 是否当前位置
+- `sort_order`: 排序顺序
+
+## API集成
+
+### 天气API
+- **当日天气API**: 获取实时天气和今日详情
+- **未来7日天气API**: 获取未来7天天气预报
+- **未来8-15日天气API**: 获取第8-15天天气预报
+
+### AI大模型API
+- **文心大模型**: 生成智能天气建议和分析
+
+## 设计特点
+
+### 配色方案
+- 主色调：清新蓝色（#0080FF）
+- 辅助色：天蓝色（#00B4D8）
+- 背景色：浅蓝白色
+- 采用单色调（Monochromatic）配色算法
+
+### 视觉效果
+- 卡片式布局设计
+- 毛玻璃效果（backdrop-blur）
+- 柔和阴影效果
+- 渐变背景
+- 圆角设计（1rem）
+
+### 动态背景
+根据天气状况和时间自动切换：
+- 晴天：蓝天白云
+- 阴天：灰色云层
+- 雨天：雨滴效果
+- 夜晚：星空背景
+
+## 使用说明
+
+1. **首次使用**
+   - 打开小程序后会自动跳转到登录页面
+   - 选择微信登录或用户名密码登录
+   - 同意用户协议后完成登录
+
+2. **查看天气**
+   - 登录后自动获取当前位置天气
+   - 如果位置获取失败，默认显示北京天气
+   - AI助理会自动生成当日天气建议
+
+3. **切换城市**
+   - 点击主页面右下角的位置图标
+   - 搜索或选择想要查看的城市
+   - 点击"使用当前位置"获取实时位置
+
+4. **查看详情**
+   - 点击主页面左下角的图表图标
+   - 查看15天详细天气预报
+   - 切换不同视图模式查看更多信息
+
+## 注意事项
+
+1. **位置权限**
+   - 首次使用需要授权位置权限
+   - 位置信息仅用于获取当前位置天气
+
+2. **微信登录**
+   - 微信登录仅在微信小程序环境可用
+   - H5环境请使用用户名密码登录
+
+3. **数据更新**
+   - 天气数据实时从API获取
+   - AI建议根据当前天气动态生成
+
+4. **网络要求**
+   - 需要网络连接才能获取天气数据
+   - 建议在WiFi环境下使用以获得最佳体验
+
+## 开发者信息
+
+- **项目名称**: 天气通
+- **版本**: 1.0.0
+- **开发框架**: Taro 4.1.5
+- **包管理器**: pnpm
+- **代码检查**: Biome + TypeScript
+
+## 许可证
+
+MIT License
+
 ---
 
-## Repository Structure
-
-The project structure is as follows:
-
-```
-
-├── babel.config.js
-├── package.json
-├── pnpm-lock.yaml
-├── postcss.config.js
-├── project.config.json
-├── README.md
-├── tailwind.config.js
-├── tsconfig.check.json
-├── tsconfig.json
-├── config/
-│   ├── dev.ts
-│   ├── index.ts
-│   └── prod.ts
-├── scripts/
-├── src/
-│   ├── app.config.ts               # Taro app configuration, defining routes and tabBar, Please note that the "pages" must correctly correspond to the routes defined in src/pages.
-│   ├── app.scss
-│   ├── app.ts
-│   ├── index.html
-│   ├── client/
-│   │   └── supabase.ts             # Supabase client configuration, When you need to use Supabase, import and use it from this file.
-│   ├── db/                         # Database operations and Supabase integration, all database calls should be implemented here
-│   │   └── README.md
-│   ├── pages/                      # each folder corresponds to a route defined in app.config.ts
-│   │   └──home/
-│   ├── store/                      # Global state management using Zustand for cross-page state sharing
-│   │   └── README.md
-│   └── types/                      # TypeScript type definitions
-│       └── global.d.ts
-└── supabase/
-```
-
-After you generate any files or update the structure of this project, please update the README.md file to reflect the changes.
-
-## Installation and Setup
-
-```bash
-pnpm install # Install dependencies
-```
-
-```bash
-pnpm run lint  # Lint source (Important: After modifying the code, please execute this command to perform necessary checks.)
-```
+© 2025 天气通
