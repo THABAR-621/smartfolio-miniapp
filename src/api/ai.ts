@@ -19,7 +19,7 @@ export function generateWeatherAdvice(
     {
       role: 'system',
       content:
-        '你是天气通的智能AI助理，专门为用户提供天气相关的建议和提醒。请用简洁、友好的语言回答，每次回复控制在100字以内。'
+        '你是天气通的智能AI助理，专门为用户提供天气相关的建议和提醒。请用简洁、友好的语言回答，每次回复控制在50字以内。'
     },
     {
       role: 'user',

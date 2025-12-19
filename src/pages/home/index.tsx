@@ -13,6 +13,7 @@ export default function Home() {
   const [aiLoading, setAiLoading] = useState(false)
   const [currentCityIndex, setCurrentCityIndex] = useState(0)
   const [favoriteCities] = useState(['北京', '上海', '广州']) // 示例收藏城市
+  const [locationDetail, setLocationDetail] = useState('') // 精确到区的位置信息
 
   // 路由守卫
   useDidShow(() => {
@@ -58,12 +59,16 @@ export default function Home() {
             })
             setWeather1d(weatherData)
             setWeather7d(weather7dData)
-            setCurrentCity(weatherData.data.cityInfo.areaCn, weatherData.data.cityInfo.areaCode)
+            // 精确到区
+            const detailLocation = weatherData.data.cityInfo.areaCn || '北京'
+            setLocationDetail(detailLocation)
+            setCurrentCity(detailLocation, weatherData.data.cityInfo.areaCode)
           } else {
             const weatherData = await getWeather1D({areaCn: '北京'})
             const weather7dData = await getWeather7D({areaCn: '北京'})
             setWeather1d(weatherData)
             setWeather7d(weather7dData)
+            setLocationDetail('北京')
             setCurrentCity('北京', '110000')
           }
         } else {
@@ -71,6 +76,7 @@ export default function Home() {
           const weather7dData = await getWeather7D({areaCn: targetCity})
           setWeather1d(weatherData)
           setWeather7d(weather7dData)
+          setLocationDetail(targetCity)
         }
       } catch (error) {
         console.error('加载天气数据失败:', error)
@@ -179,7 +185,9 @@ export default function Home() {
   if (!initialized || !user || !weather1d) {
     return (
       <View className="min-h-screen bg-background flex items-center justify-center">
-        <Text className="text-white text-lg">加载中...</Text>
+        <Text className="text-white text-lg" style={{color: '#FFFFFF'}}>
+          加载中...
+        </Text>
       </View>
     )
   }
@@ -191,49 +199,86 @@ export default function Home() {
     <View className="min-h-screen bg-background relative">
       <ScrollView scrollY className="min-h-screen">
         <View className="px-6 pt-6 pb-32">
-          {/* 当前温度展示 - 完全透明融入背景 */}
-          <View className="mb-6">
-            <Text className="text-white text-2xl font-bold mb-2">{weather1d.data.cityInfo.areaCn}</Text>
-            <Text className="text-white text-8xl font-bold mb-4">{weather1d.data.now.temp}°</Text>
-            <Text className="text-white text-2xl mb-6">{weather1d.data.now.weather}</Text>
+          {/* 当前温度展示 - 完全透明融入背景，居中对齐 */}
+          <View className="mb-6 flex flex-col items-center">
+            {/* 城市名称 */}
+            <Text className="text-2xl font-bold mb-4" style={{color: '#FFFFFF'}}>
+              {locationDetail}
+            </Text>
 
-            {/* 最高最低温度 */}
-            <View className="flex items-center gap-6 mb-2">
-              <View className="flex items-center gap-2">
-                <Text className="text-white text-xl">最高</Text>
-                <Text className="text-white text-3xl font-bold">{weather1d.data.day.temperature}°</Text>
+            {/* 当前温度 */}
+            <Text className="text-8xl font-bold mb-4" style={{color: '#FFFFFF'}}>
+              {weather1d.data.now.temp}°
+            </Text>
+
+            {/* 最高最低温度 - 竖排 */}
+            <View className="flex items-center gap-4 mb-4">
+              <View className="flex flex-col items-center">
+                <Text className="text-base mb-1" style={{color: '#FFFFFF'}}>
+                  最
+                </Text>
+                <Text className="text-base mb-1" style={{color: '#FFFFFF'}}>
+                  高
+                </Text>
+                <Text className="text-3xl font-bold" style={{color: '#FFFFFF'}}>
+                  {weather1d.data.day.temperature}°
+                </Text>
               </View>
-              <View className="flex items-center gap-2">
-                <Text className="text-white text-xl">最低</Text>
-                <Text className="text-white text-3xl font-bold">{weather1d.data.night.temperature}°</Text>
+              <View className="flex flex-col items-center">
+                <Text className="text-base mb-1" style={{color: '#FFFFFF'}}>
+                  最
+                </Text>
+                <Text className="text-base mb-1" style={{color: '#FFFFFF'}}>
+                  低
+                </Text>
+                <Text className="text-3xl font-bold" style={{color: '#FFFFFF'}}>
+                  {weather1d.data.night.temperature}°
+                </Text>
               </View>
             </View>
+
+            {/* 天气描述 - 另起一行 */}
+            <Text className="text-2xl" style={{color: '#FFFFFF'}}>
+              {weather1d.data.now.weather}
+            </Text>
           </View>
 
           {/* 空气质量卡片 */}
           <View className="bg-white/20 backdrop-blur-md rounded-3xl p-6 shadow-card mb-6">
             <View className="flex justify-between items-center">
               <View>
-                <Text className="text-white text-base mb-2">空气质量</Text>
+                <Text className="text-base mb-2" style={{color: '#FFFFFF'}}>
+                  空气质量
+                </Text>
                 <View className="flex items-center gap-3">
-                  <Text className="text-white text-4xl font-bold">{weather1d.data.now.aqi}</Text>
-                  <Text className="text-white text-xl">{getAQILevel(weather1d.data.now.aqi)}</Text>
+                  <Text className="text-4xl font-bold" style={{color: '#FFFFFF'}}>
+                    {weather1d.data.now.aqi}
+                  </Text>
+                  <Text className="text-xl" style={{color: '#FFFFFF'}}>
+                    {getAQILevel(weather1d.data.now.aqi)}
+                  </Text>
                 </View>
               </View>
-              <View className="i-mdi-air-filter text-6xl text-white/60" />
+              <View className="i-mdi-air-filter text-6xl" style={{color: 'rgba(255, 255, 255, 0.6)'}} />
             </View>
           </View>
 
           {/* 今天的天气变化 - 每小时预报 */}
           <View className="bg-white/20 backdrop-blur-md rounded-3xl p-6 shadow-card mb-6">
-            <Text className="text-white text-lg font-bold mb-4">今天的天气变化</Text>
+            <Text className="text-lg font-bold mb-4" style={{color: '#FFFFFF'}}>
+              今天的天气变化
+            </Text>
             <ScrollView scrollX className="w-full">
               <View className="flex gap-6">
                 {hourlyWeather.map((hour, index) => (
                   <View key={index} className="flex flex-col items-center gap-2 min-w-20">
-                    <Text className="text-white text-sm">{hour.time}</Text>
-                    <View className="i-mdi-weather-partly-cloudy text-3xl text-white" />
-                    <Text className="text-white text-lg font-bold">{hour.temp}°</Text>
+                    <Text className="text-sm" style={{color: '#FFFFFF'}}>
+                      {hour.time}
+                    </Text>
+                    <View className="i-mdi-weather-partly-cloudy text-3xl" style={{color: '#FFFFFF'}} />
+                    <Text className="text-lg font-bold" style={{color: '#FFFFFF'}}>
+                      {hour.temp}°
+                    </Text>
                   </View>
                 ))}
               </View>
@@ -242,18 +287,26 @@ export default function Home() {
 
           {/* 10天天气预报 */}
           <View className="bg-white/20 backdrop-blur-md rounded-3xl p-6 shadow-card mb-6">
-            <Text className="text-white text-lg font-bold mb-4">10天天气预报</Text>
+            <Text className="text-lg font-bold mb-4" style={{color: '#FFFFFF'}}>
+              10天天气预报
+            </Text>
             <View className="space-y-4">
               {forecast10Days.map((day, index) => (
                 <View key={index} className="flex justify-between items-center py-2">
-                  <Text className="text-white text-base flex-1">{day.time}</Text>
+                  <Text className="flex-1" style={{color: '#FFFFFF'}}>
+                    {day.time}
+                  </Text>
                   <View className="flex items-center gap-2 flex-1 justify-center">
-                    <View className="i-mdi-weather-partly-cloudy text-2xl text-white" />
-                    <Text className="text-white text-sm">{day.weather}</Text>
+                    <View className="i-mdi-weather-partly-cloudy text-2xl" style={{color: '#FFFFFF'}} />
+                    <Text className="text-sm" style={{color: '#FFFFFF'}}>
+                      {day.weather}
+                    </Text>
                   </View>
                   <View className="flex items-center gap-3 flex-1 justify-end">
-                    <Text className="text-white text-base">{day.temperature_min}°</Text>
-                    <Text className="text-white text-base font-bold">{day.temperature_max}°</Text>
+                    <Text style={{color: '#FFFFFF'}}>{day.temperature_min}°</Text>
+                    <Text className="font-bold" style={{color: '#FFFFFF'}}>
+                      {day.temperature_max}°
+                    </Text>
                   </View>
                 </View>
               ))}
@@ -264,13 +317,17 @@ export default function Home() {
           {(aiAdvice || aiLoading) && (
             <View className="bg-white/20 backdrop-blur-md rounded-3xl p-6 shadow-card mb-6">
               <View className="flex items-center gap-2 mb-3">
-                <View className="i-mdi-robot text-2xl text-white" />
-                <Text className="text-lg font-bold text-white">AI助理建议</Text>
+                <View className="i-mdi-robot text-2xl" style={{color: '#FFFFFF'}} />
+                <Text className="text-lg font-bold" style={{color: '#FFFFFF'}}>
+                  AI助理建议
+                </Text>
               </View>
               {aiLoading ? (
-                <Text className="text-white/80">正在生成建议...</Text>
+                <Text style={{color: 'rgba(255, 255, 255, 0.8)'}}>正在生成建议...</Text>
               ) : (
-                <Text className="text-white/90 leading-relaxed">{aiAdvice}</Text>
+                <Text className="leading-relaxed" style={{color: 'rgba(255, 255, 255, 0.9)'}}>
+                  {aiAdvice}
+                </Text>
               )}
             </View>
           )}
@@ -279,28 +336,32 @@ export default function Home() {
 
       {/* 底部固定区域 */}
       <View className="absolute bottom-0 left-0 right-0 bg-transparent pb-8">
-        {/* 城市切换指示器 */}
-        <View className="flex justify-center items-center gap-2 mb-6">
-          {favoriteCities.map((_, index) => (
-            <View
-              key={index}
-              className={`w-2 h-2 rounded-full ${index === currentCityIndex ? 'bg-white' : 'bg-white/40'}`}
-              onClick={() => switchCity(index)}
-            />
-          ))}
-        </View>
-
-        {/* 底部按钮 */}
-        <View className="flex justify-around items-center px-6">
+        {/* 底部按钮和城市切换指示器 */}
+        <View className="flex justify-between items-center px-4">
+          {/* 左侧按钮 */}
           <View
             className="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md shadow-button flex items-center justify-center"
             onClick={() => Taro.navigateTo({url: '/pages/weather-detail/index'})}>
-            <View className="i-mdi-chart-timeline-variant text-3xl text-white" />
+            <View className="i-mdi-chart-timeline-variant text-3xl" style={{color: '#FFFFFF'}} />
           </View>
+
+          {/* 中间城市切换指示器 */}
+          <View className="flex justify-center items-center gap-2">
+            {favoriteCities.map((_, index) => (
+              <View
+                key={index}
+                className="w-2 h-2 rounded-full"
+                style={{backgroundColor: index === currentCityIndex ? '#FFFFFF' : 'rgba(255, 255, 255, 0.4)'}}
+                onClick={() => switchCity(index)}
+              />
+            ))}
+          </View>
+
+          {/* 右侧按钮 */}
           <View
             className="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md shadow-button flex items-center justify-center"
             onClick={() => Taro.navigateTo({url: '/pages/city-search/index'})}>
-            <View className="i-mdi-map-marker-outline text-3xl text-white" />
+            <View className="i-mdi-map-marker-outline text-3xl" style={{color: '#FFFFFF'}} />
           </View>
         </View>
       </View>
