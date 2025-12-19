@@ -1,5 +1,5 @@
 export default {
   navigationBarTitleText: '邮箱登录',
-  navigationBarBackgroundColor: '#E0F2FE',
+  navigationBarBackgroundColor: '#FFFFFF',
   navigationBarTextStyle: 'black' as const
 }

@@ -1,29 +1,10 @@
 import {Button, Text, View} from '@tarojs/components'
-import Taro, {getEnv, useDidShow} from '@tarojs/taro'
+import Taro, {getEnv} from '@tarojs/taro'
 import {useState} from 'react'
 import {supabase} from '../../client/supabase'
 
 export default function Login() {
   const [loading, setLoading] = useState(false)
-
-  // 页面显示时检查登录状态
-  useDidShow(() => {
-    const checkAuth = async () => {
-      try {
-        const {
-          data: {session}
-        } = await supabase.auth.getSession()
-        if (session) {
-          // 已登录，跳转到主页
-          Taro.reLaunch({url: '/pages/home/index'})
-        }
-      } catch (error) {
-        console.error('检查登录状态失败:', error)
-      }
-    }
-
-    checkAuth()
-  })
 
   // 微信登录
   const handleWechatLogin = async () => {
@@ -76,10 +57,10 @@ export default function Login() {
     }
   }
 
-  // QQ登录（开发中）
-  const handleQQLogin = () => {
+  // Apple ID登录（开发中）
+  const handleAppleLogin = () => {
     Taro.showToast({
-      title: 'QQ登录功能开发中',
+      title: 'Apple ID登录功能开发中',
       icon: 'none'
     })
   }
@@ -87,11 +68,6 @@ export default function Login() {
   // 邮箱登录
   const handleEmailLogin = () => {
     Taro.navigateTo({url: '/pages/email-login/index'})
-  }
-
-  // 手机号登录
-  const handlePhoneLogin = () => {
-    Taro.navigateTo({url: '/pages/phone-login/index'})
   }
 
   // 游客模式
@@ -103,55 +79,48 @@ export default function Login() {
   }
 
   return (
-    <View className="min-h-screen flex flex-col items-center justify-center p-6" style={{backgroundColor: '#E0F2FE'}}>
+    <View className="min-h-screen flex flex-col items-center justify-center p-8 bg-white">
       {/* Logo区域 */}
-      <View className="mb-12">
-        <View className="w-32 h-32 rounded-full bg-white/30 backdrop-blur-md shadow-lg flex items-center justify-center mb-4">
-          <View className="i-mdi-weather-partly-cloudy text-6xl text-foreground" />
+      <View className="mb-8">
+        <View className="w-40 h-40 rounded-full border-2 border-border flex items-center justify-center">
+          <View className="i-mdi-weather-partly-cloudy text-8xl text-primary" />
         </View>
       </View>
 
       {/* 提示文字 */}
-      <Text className="text-base text-foreground text-center mb-12">登录并同步你的城市和设置</Text>
+      <Text className="text-base text-muted-foreground mb-12 text-center">登录并同步你的城市和设置</Text>
 
       {/* 登录按钮组 */}
-      <View className="w-full max-w-sm space-y-4">
+      <View className="w-full space-y-4">
         {/* 微信登录 */}
         <Button
-          className="w-full bg-white/30 backdrop-blur-md text-foreground py-4 rounded-full break-keep text-base border-0 shadow-button"
+          className="w-full bg-white text-foreground py-4 rounded-full border border-border break-keep text-base"
           size="default"
           onClick={loading ? undefined : handleWechatLogin}>
-          {loading ? '登录中...' : '微信登录'}
+          {loading ? '登录中...' : '微信登陆'}
         </Button>
 
-        {/* QQ登录 */}
+        {/* Apple ID登录 */}
         <Button
-          className="w-full bg-white/30 backdrop-blur-md text-foreground py-4 rounded-full break-keep text-base border-0 shadow-button"
+          className="w-full bg-white text-foreground py-4 rounded-full border border-border break-keep text-base"
           size="default"
-          onClick={handleQQLogin}>
-          QQ登录
+          onClick={handleAppleLogin}>
+          Apple ID登录
         </Button>
 
         {/* 邮箱登录 */}
         <Button
-          className="w-full bg-white/30 backdrop-blur-md text-foreground py-4 rounded-full break-keep text-base border-0 shadow-button"
+          className="w-full bg-white text-foreground py-4 rounded-full border border-border break-keep text-base"
           size="default"
           onClick={handleEmailLogin}>
           邮箱登录
         </Button>
 
-        {/* 手机号登录 */}
+        {/* 游客模式 */}
         <Button
-          className="w-full bg-white/30 backdrop-blur-md text-foreground py-4 rounded-full break-keep text-base border-0 shadow-button"
+          className="w-full bg-white text-foreground py-4 rounded-full border border-border break-keep text-base"
           size="default"
-          onClick={handlePhoneLogin}>
-          手机号登录
-        </Button>
-      </View>
-
-      {/* 游客模式 */}
-      <View className="mt-12">
-        <Button className="bg-transparent text-foreground text-sm border-0" size="default" onClick={handleGuestMode}>
+          onClick={handleGuestMode}>
           游客模式
         </Button>
       </View>

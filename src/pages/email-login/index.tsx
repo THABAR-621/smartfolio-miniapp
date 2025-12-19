@@ -53,11 +53,11 @@ export default function EmailLogin() {
   }
 
   return (
-    <View className="min-h-screen flex flex-col p-6" style={{backgroundColor: '#E0F2FE'}}>
+    <View className="min-h-screen flex flex-col p-6 bg-white">
       {/* 返回按钮 */}
       <View className="flex justify-start mb-8">
         <View
-          className="w-10 h-10 rounded-full bg-white/30 backdrop-blur-md shadow-button flex items-center justify-center"
+          className="w-10 h-10 rounded-full border border-border flex items-center justify-center"
           onClick={() => Taro.navigateBack()}>
           <View className="i-mdi-arrow-left text-2xl text-foreground" />
         </View>
@@ -66,32 +66,32 @@ export default function EmailLogin() {
       {/* 标题 */}
       <View className="mb-12">
         <Text className="text-3xl font-bold text-foreground mb-2">邮箱登录</Text>
-        <Text className="text-base text-foreground opacity-60">使用邮箱和密码登录</Text>
+        <Text className="text-base text-muted-foreground">使用邮箱和密码登录</Text>
       </View>
 
       {/* 输入框 */}
       <View className="space-y-4 mb-8">
         {/* 邮箱输入 */}
-        <View className="bg-white/30 backdrop-blur-md rounded-2xl px-4 py-3 shadow-button">
+        <View className="border border-border rounded-2xl px-4 py-3">
           <Input
             className="w-full text-foreground text-base"
             style={{padding: 0, border: 'none', background: 'transparent'}}
             type="text"
             placeholder="请输入邮箱"
-            placeholderClass="text-foreground opacity-40"
+            placeholderClass="text-muted-foreground"
             value={email}
             onInput={(e) => setEmail(e.detail.value)}
           />
         </View>
 
         {/* 密码输入 */}
-        <View className="bg-white/30 backdrop-blur-md rounded-2xl px-4 py-3 shadow-button">
+        <View className="border border-border rounded-2xl px-4 py-3">
           <Input
             className="w-full text-foreground text-base"
             style={{padding: 0, border: 'none', background: 'transparent'}}
             password
             placeholder="请输入密码"
-            placeholderClass="text-foreground opacity-40"
+            placeholderClass="text-muted-foreground"
             value={password}
             onInput={(e) => setPassword(e.detail.value)}
           />
@@ -100,7 +100,7 @@ export default function EmailLogin() {
 
       {/* 登录按钮 */}
       <Button
-        className="w-full bg-white/30 backdrop-blur-md text-foreground py-4 rounded-full break-keep text-base border-0 shadow-button"
+        className="w-full bg-primary text-white py-4 rounded-full break-keep text-base border-0"
         size="default"
         onClick={loading ? undefined : handleLogin}>
         {loading ? '登录中...' : '登录'}
@@ -108,9 +108,9 @@ export default function EmailLogin() {
 
       {/* 注册提示 */}
       <View className="mt-8 text-center">
-        <Text className="text-sm text-foreground opacity-60">还没有账号？</Text>
+        <Text className="text-sm text-muted-foreground">还没有账号？</Text>
         <Text
-          className="text-sm text-foreground font-bold ml-2"
+          className="text-sm text-primary font-bold ml-2"
           onClick={() => Taro.navigateTo({url: '/pages/register/index'})}>
           立即注册
         </Text>

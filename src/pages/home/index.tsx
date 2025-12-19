@@ -10,9 +10,12 @@ export default function Home() {
     useWeatherStore()
   const [loading, setLoading] = useState(true)
   const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [authChecked, setAuthChecked] = useState(false)
 
-  // 检查登录状态
+  // 检查登录状态（只执行一次）
   useEffect(() => {
+    if (authChecked) return
+
     const checkAuth = async () => {
       try {
         const {
@@ -24,6 +27,7 @@ export default function Home() {
           return
         }
         setIsLoggedIn(true)
+        setAuthChecked(true)
 
         // 如果没有城市数据，设置默认城市
         if (!currentCity) {
@@ -36,7 +40,7 @@ export default function Home() {
     }
 
     checkAuth()
-  }, [currentCity, setCurrentCity])
+  }, [authChecked, currentCity, setCurrentCity])
 
   // 加载当日天气数据
   const loadWeatherData = useCallback(async () => {
