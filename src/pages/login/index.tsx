@@ -57,14 +57,6 @@ export default function Login() {
     }
   }
 
-  // Apple ID登录（开发中）
-  const handleAppleLogin = () => {
-    Taro.showToast({
-      title: 'Apple ID登录功能开发中',
-      icon: 'none'
-    })
-  }
-
   // 邮箱登录
   const handleEmailLogin = () => {
     Taro.navigateTo({url: '/pages/email-login/index'})
@@ -72,10 +64,15 @@ export default function Login() {
 
   // 游客模式
   const handleGuestMode = () => {
+    // 设置游客模式标记
+    Taro.setStorageSync('isGuestMode', true)
     Taro.showToast({
-      title: '游客模式功能开发中',
-      icon: 'none'
+      title: '进入游客模式',
+      icon: 'success'
     })
+    setTimeout(() => {
+      Taro.reLaunch({url: '/pages/home/index'})
+    }, 1000)
   }
 
   return (
@@ -98,14 +95,6 @@ export default function Login() {
           size="default"
           onClick={loading ? undefined : handleWechatLogin}>
           {loading ? '登录中...' : '微信登陆'}
-        </Button>
-
-        {/* Apple ID登录 */}
-        <Button
-          className="w-full bg-white text-foreground py-4 rounded-full border border-border break-keep text-base"
-          size="default"
-          onClick={handleAppleLogin}>
-          Apple ID登录
         </Button>
 
         {/* 邮箱登录 */}

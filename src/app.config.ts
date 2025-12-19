@@ -4,7 +4,8 @@ const pages = [
   'pages/weather-detail/index',
   'pages/city-search/index',
   'pages/email-login/index',
-  'pages/register/index'
+  'pages/register/index',
+  'pages/profile/index'
 ]
 
 export default {

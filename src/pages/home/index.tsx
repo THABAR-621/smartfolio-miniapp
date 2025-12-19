@@ -11,6 +11,11 @@ export default function Home() {
   const [loading, setLoading] = useState(true)
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [authChecked, setAuthChecked] = useState(false)
+  const [_isGuestMode, setIsGuestMode] = useState(false)
+  const [userInfo, setUserInfo] = useState<{nickname: string; avatar: string | null}>({
+    nickname: '游客',
+    avatar: null
+  })
 
   // 检查登录状态（只执行一次）
   useEffect(() => {
@@ -18,6 +23,21 @@ export default function Home() {
 
     const checkAuth = async () => {
       try {
+        // 检查是否是游客模式
+        const guestMode = Taro.getStorageSync('isGuestMode')
+        if (guestMode) {
+          setIsGuestMode(true)
+          setIsLoggedIn(true)
+          setAuthChecked(true)
+
+          // 如果没有城市数据，设置默认城市
+          if (!currentCity) {
+            setCurrentCity('北京市', '110000')
+          }
+          return
+        }
+
+        // 检查登录状态
         const {
           data: {session}
         } = await supabase.auth.getSession()
@@ -28,6 +48,19 @@ export default function Home() {
         }
         setIsLoggedIn(true)
         setAuthChecked(true)
+
+        // 获取用户信息
+        const {data: profile} = await supabase
+          .from('profiles')
+          .select('nickname, avatar')
+          .eq('id', session.user.id)
+          .single()
+        if (profile) {
+          setUserInfo({
+            nickname: profile.nickname || '用户',
+            avatar: profile.avatar
+          })
+        }
 
         // 如果没有城市数据，设置默认城市
         if (!currentCity) {
@@ -103,6 +136,24 @@ export default function Home() {
 
   return (
     <View className="min-h-screen" style={{backgroundColor: '#E0F2FE'}}>
+      {/* 用户信息区域 */}
+      <View className="p-4 flex justify-end">
+        <View
+          className="flex items-center gap-2 bg-white/30 backdrop-blur-md rounded-full px-4 py-2"
+          onClick={() => Taro.navigateTo({url: '/pages/profile/index'})}>
+          {/* 头像 */}
+          {userInfo.avatar ? (
+            <Image src={userInfo.avatar} className="w-8 h-8 rounded-full" mode="aspectFill" />
+          ) : (
+            <View className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+              <View className="i-mdi-account text-xl text-white" />
+            </View>
+          )}
+          {/* 昵称 */}
+          <Text className="text-sm text-foreground break-keep">{userInfo.nickname}</Text>
+        </View>
+      </View>
+
       <ScrollView scrollY className="min-h-screen" style={{background: 'transparent'}}>
         <View className="p-6">
           {/* 顶部时间 */}
