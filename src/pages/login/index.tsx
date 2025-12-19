@@ -1,10 +1,29 @@
 import {Button, Text, View} from '@tarojs/components'
-import Taro, {getEnv} from '@tarojs/taro'
+import Taro, {getEnv, useDidShow} from '@tarojs/taro'
 import {useState} from 'react'
 import {supabase} from '../../client/supabase'
 
 export default function Login() {
   const [loading, setLoading] = useState(false)
+
+  // 页面显示时检查登录状态
+  useDidShow(() => {
+    const checkAuth = async () => {
+      try {
+        const {
+          data: {session}
+        } = await supabase.auth.getSession()
+        if (session) {
+          // 已登录，跳转到主页
+          Taro.reLaunch({url: '/pages/home/index'})
+        }
+      } catch (error) {
+        console.error('检查登录状态失败:', error)
+      }
+    }
+
+    checkAuth()
+  })
 
   // 微信登录
   const handleWechatLogin = async () => {
@@ -43,7 +62,7 @@ export default function Login() {
           icon: 'success'
         })
         setTimeout(() => {
-          Taro.switchTab({url: '/pages/home/index'})
+          Taro.reLaunch({url: '/pages/home/index'})
         }, 1000)
       }
     } catch (error) {

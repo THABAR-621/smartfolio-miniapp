@@ -38,7 +38,7 @@ export default function EmailLogin() {
           icon: 'success'
         })
         setTimeout(() => {
-          Taro.switchTab({url: '/pages/home/index'})
+          Taro.reLaunch({url: '/pages/home/index'})
         }, 1000)
       }
     } catch (error) {

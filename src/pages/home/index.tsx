@@ -1,17 +1,47 @@
 import {Image, ScrollView, Text, View} from '@tarojs/components'
 import Taro, {useDidShow} from '@tarojs/taro'
-import {useCallback, useMemo, useState} from 'react'
+import {useCallback, useEffect, useMemo, useState} from 'react'
 import {getWeather1D} from '../../api/weather'
+import {supabase} from '../../client/supabase'
 import {useWeatherStore} from '../../store/weather'
 
 export default function Home() {
-  const {currentCity, favoriteCities, currentCityIndex, weather1d, setWeather1d, setCurrentCityIndex} =
+  const {currentCity, favoriteCities, currentCityIndex, weather1d, setWeather1d, setCurrentCityIndex, setCurrentCity} =
     useWeatherStore()
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+
+  // 检查登录状态
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const {
+          data: {session}
+        } = await supabase.auth.getSession()
+        if (!session) {
+          // 未登录，跳转到登录页面
+          Taro.reLaunch({url: '/pages/login/index'})
+          return
+        }
+        setIsLoggedIn(true)
+
+        // 如果没有城市数据，设置默认城市
+        if (!currentCity) {
+          setCurrentCity('北京市', '110000')
+        }
+      } catch (error) {
+        console.error('检查登录状态失败:', error)
+        Taro.reLaunch({url: '/pages/login/index'})
+      }
+    }
+
+    checkAuth()
+  }, [currentCity, setCurrentCity])
 
   // 加载当日天气数据
   const loadWeatherData = useCallback(async () => {
-    if (!currentCity) {
+    if (!currentCity || !isLoggedIn) {
+      setLoading(false)
       return
     }
 
@@ -28,11 +58,13 @@ export default function Home() {
     } finally {
       setLoading(false)
     }
-  }, [currentCity, setWeather1d])
+  }, [currentCity, isLoggedIn, setWeather1d])
 
   // 页面显示时加载数据
   useDidShow(() => {
-    loadWeatherData()
+    if (isLoggedIn && currentCity) {
+      loadWeatherData()
+    }
   })
 
   // 切换城市
@@ -59,7 +91,7 @@ export default function Home() {
 
   if (loading || !weather1d) {
     return (
-      <View className="min-h-screen bg-background flex items-center justify-center">
+      <View className="min-h-screen flex items-center justify-center" style={{backgroundColor: '#E0F2FE'}}>
         <Text className="text-foreground text-lg">加载中...</Text>
       </View>
     )
@@ -203,18 +235,20 @@ export default function Home() {
             </View>
 
             {/* 中间城市切换指示器 - 绝对定位居中 */}
-            <View className="absolute left-0 right-0 top-0 bottom-0 flex justify-center items-center pointer-events-none">
-              <View className="flex justify-center items-center gap-2 pointer-events-auto">
-                {favoriteCities.map((_, index) => (
-                  <View
-                    key={index}
-                    className="w-2 h-2 rounded-full"
-                    style={{backgroundColor: index === currentCityIndex ? '#000000' : 'rgba(0, 0, 0, 0.3)'}}
-                    onClick={() => switchCity(index)}
-                  />
-                ))}
+            {favoriteCities.length > 0 && (
+              <View className="absolute left-0 right-0 top-0 bottom-0 flex justify-center items-center pointer-events-none">
+                <View className="flex justify-center items-center gap-2 pointer-events-auto">
+                  {favoriteCities.map((_, index) => (
+                    <View
+                      key={index}
+                      className="w-2 h-2 rounded-full"
+                      style={{backgroundColor: index === currentCityIndex ? '#000000' : 'rgba(0, 0, 0, 0.3)'}}
+                      onClick={() => switchCity(index)}
+                    />
+                  ))}
+                </View>
               </View>
-            </View>
+            )}
           </View>
         </View>
       </ScrollView>

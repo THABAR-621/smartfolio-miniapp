@@ -1,6 +1,6 @@
 const pages = [
-  'pages/home/index',
   'pages/login/index',
+  'pages/home/index',
   'pages/weather-detail/index',
   'pages/city-search/index',
   'pages/email-login/index',
