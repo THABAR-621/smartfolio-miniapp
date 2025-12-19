@@ -202,12 +202,12 @@ export default function Home() {
             {/* 城市名称 - 加大字体 */}
             <Text className="text-4xl font-bold mb-4 text-foreground">{locationDetail}</Text>
 
-            {/* 当前温度 - 数字居中，不考虑度数符号 */}
+            {/* 当前温度 - 数字居中，不考虑度数符号，符号加大 */}
             <View className="flex items-center justify-center mb-4">
               <Text className="text-8xl font-bold text-foreground" style={{letterSpacing: '-0.05em'}}>
                 {weather1d.data.now.temp}
               </Text>
-              <Text className="text-4xl font-bold text-foreground">°</Text>
+              <Text className="text-5xl font-bold text-foreground">°</Text>
             </View>
 
             {/* 最高最低温度 - 横排，数字在右边 */}
@@ -301,32 +301,36 @@ export default function Home() {
 
       {/* 底部固定区域 */}
       <View className="absolute bottom-0 left-0 right-0 bg-transparent pb-8">
-        {/* 底部按钮和城市切换指示器 */}
-        <View className="flex justify-between items-center px-6">
-          {/* 左侧按钮 */}
-          <View
-            className="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md shadow-button flex items-center justify-center"
-            onClick={() => Taro.navigateTo({url: '/pages/weather-detail/index'})}>
-            <View className="i-mdi-chart-timeline-variant text-3xl text-foreground" />
+        {/* 底部按钮和城市切换指示器 - 左右按钮距离边框等距 */}
+        <View className="relative px-8">
+          <View className="flex justify-between items-center">
+            {/* 左侧按钮 */}
+            <View
+              className="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md shadow-button flex items-center justify-center"
+              onClick={() => Taro.navigateTo({url: '/pages/weather-detail/index'})}>
+              <View className="i-mdi-chart-timeline-variant text-3xl text-foreground" />
+            </View>
+
+            {/* 右侧按钮 */}
+            <View
+              className="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md shadow-button flex items-center justify-center"
+              onClick={() => Taro.navigateTo({url: '/pages/city-search/index'})}>
+              <View className="i-mdi-map-marker-outline text-3xl text-foreground" />
+            </View>
           </View>
 
-          {/* 中间城市切换指示器 */}
-          <View className="flex justify-center items-center gap-2">
-            {favoriteCities.map((_, index) => (
-              <View
-                key={index}
-                className="w-2 h-2 rounded-full"
-                style={{backgroundColor: index === currentCityIndex ? '#000000' : 'rgba(0, 0, 0, 0.3)'}}
-                onClick={() => switchCity(index)}
-              />
-            ))}
-          </View>
-
-          {/* 右侧按钮 */}
-          <View
-            className="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md shadow-button flex items-center justify-center"
-            onClick={() => Taro.navigateTo({url: '/pages/city-search/index'})}>
-            <View className="i-mdi-map-marker-outline text-3xl text-foreground" />
+          {/* 中间城市切换指示器 - 绝对定位居中 */}
+          <View className="absolute left-0 right-0 top-0 bottom-0 flex justify-center items-center pointer-events-none">
+            <View className="flex justify-center items-center gap-2 pointer-events-auto">
+              {favoriteCities.map((_, index) => (
+                <View
+                  key={index}
+                  className="w-2 h-2 rounded-full"
+                  style={{backgroundColor: index === currentCityIndex ? '#000000' : 'rgba(0, 0, 0, 0.3)'}}
+                  onClick={() => switchCity(index)}
+                />
+              ))}
+            </View>
           </View>
         </View>
       </View>

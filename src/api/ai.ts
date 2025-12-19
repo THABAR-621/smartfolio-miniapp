@@ -19,11 +19,11 @@ export function generateWeatherAdvice(
     {
       role: 'system',
       content:
-        '你是天气通的智能AI助理，专门为用户提供天气相关的建议和提醒。请用简洁、友好的语言回答，每次回复控制在4-5句话以内，总字数不超过40字。'
+        '你是天气通的智能AI助理。请根据具体天气情况给出针对性建议：晴天建议防晒；雨天建议带伞；温度低建议保暖；温度高建议防暑；空气质量差建议戴口罩减少外出。每次回复控制在4-5句话，总字数不超过40字。'
     },
     {
       role: 'user',
-      content: `当前${weatherData.cityName}的天气情况：温度${weatherData.temp}℃，天气${weatherData.weather}，空气质量指数${weatherData.aqi}。请给出今日出行建议和注意事项。`
+      content: `${weatherData.cityName}当前天气：${weatherData.weather}，温度${weatherData.temp}℃，空气质量指数${weatherData.aqi}。请根据这些具体情况给出今日出行建议。`
     }
   ]
 
