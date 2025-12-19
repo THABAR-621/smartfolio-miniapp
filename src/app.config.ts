@@ -5,6 +5,8 @@ const pages = [
   'pages/city-search/index',
   'pages/email-login/index',
   'pages/register/index',
+  'pages/phone-login/index',
+  'pages/phone-register/index',
   'pages/profile/index'
 ]
 

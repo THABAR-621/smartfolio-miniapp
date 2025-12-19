@@ -9,7 +9,7 @@ export default function Home() {
   const {currentCity, favoriteCities, currentCityIndex, weather1d, setWeather1d, setCurrentCityIndex, setCurrentCity} =
     useWeatherStore()
   const [loading, setLoading] = useState(true)
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [_isLoggedIn, setIsLoggedIn] = useState(false)
   const [authChecked, setAuthChecked] = useState(false)
   const [_isGuestMode, setIsGuestMode] = useState(false)
   const [userInfo, setUserInfo] = useState<{nickname: string; avatar: string | null}>({
@@ -77,7 +77,7 @@ export default function Home() {
 
   // 加载当日天气数据
   const loadWeatherData = useCallback(async () => {
-    if (!currentCity || !isLoggedIn) {
+    if (!currentCity) {
       setLoading(false)
       return
     }
@@ -95,11 +95,11 @@ export default function Home() {
     } finally {
       setLoading(false)
     }
-  }, [currentCity, isLoggedIn, setWeather1d])
+  }, [currentCity, setWeather1d])
 
   // 页面显示时加载数据
   useDidShow(() => {
-    if (isLoggedIn && currentCity) {
+    if (authChecked && currentCity) {
       loadWeatherData()
     }
   })

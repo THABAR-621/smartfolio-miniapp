@@ -62,6 +62,11 @@ export default function Login() {
     Taro.navigateTo({url: '/pages/email-login/index'})
   }
 
+  // 手机号登录
+  const handlePhoneLogin = () => {
+    Taro.navigateTo({url: '/pages/phone-login/index'})
+  }
+
   // 游客模式
   const handleGuestMode = () => {
     // 设置游客模式标记
@@ -95,6 +100,14 @@ export default function Login() {
           size="default"
           onClick={loading ? undefined : handleWechatLogin}>
           {loading ? '登录中...' : '微信登陆'}
+        </Button>
+
+        {/* 手机号登录 */}
+        <Button
+          className="w-full bg-white text-foreground py-4 rounded-full border border-border break-keep text-base"
+          size="default"
+          onClick={handlePhoneLogin}>
+          手机号登录
         </Button>
 
         {/* 邮箱登录 */}
