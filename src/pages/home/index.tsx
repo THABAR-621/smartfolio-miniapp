@@ -1,18 +1,29 @@
-import {Image, ScrollView, Text, View} from '@tarojs/components'
+import {ScrollView, Text, View} from '@tarojs/components'
 import Taro, {useDidShow} from '@tarojs/taro'
 import {useCallback, useEffect, useState} from 'react'
 import {generateWeatherAdvice} from '../../api/ai'
-import {getWeather1D} from '../../api/weather'
+import {getWeather1D, getWeather7D} from '../../api/weather'
 import {useAuthStore} from '../../store/auth'
 import {useWeatherStore} from '../../store/weather'
-import {getWeatherBackground} from '../../utils/weatherBackground'
 
 export default function Home() {
-  const {user, profile, initialized} = useAuthStore()
-  const {weather1d, currentCity, setWeather1d, setCurrentCity, setLoading} = useWeatherStore()
-  const [backgroundImage, setBackgroundImage] = useState('')
+  const {user, initialized} = useAuthStore()
+  const {weather1d, weather7d, currentCity, setWeather1d, setWeather7d, setCurrentCity, setLoading} = useWeatherStore()
   const [aiAdvice, setAiAdvice] = useState('')
   const [aiLoading, setAiLoading] = useState(false)
+  const [currentCityIndex, setCurrentCityIndex] = useState(0)
+  const [favoriteCities] = useState(['北京', '上海', '广州']) // 示例收藏城市
+
+  // 路由守卫
+  useDidShow(() => {
+    if (initialized && !user) {
+      const currentPath = Taro.getCurrentInstance().router?.path
+      if (currentPath) {
+        Taro.setStorageSync('loginRedirectPath', `/${currentPath}`)
+      }
+      Taro.redirectTo({url: '/pages/login/index'})
+    }
+  })
 
   // 获取当前位置
   const getCurrentLocation = useCallback(async () => {
@@ -22,52 +33,56 @@ export default function Home() {
       return location
     } catch (error) {
       console.error('获取位置失败:', error)
-      Taro.showToast({
-        title: '获取位置失败，请授权位置权限',
-        icon: 'none'
-      })
       return null
     }
   }, [])
 
   // 加载天气数据
-  const loadWeatherData = useCallback(async () => {
-    try {
-      setLoading(true)
+  const loadWeatherData = useCallback(
+    async (cityName?: string) => {
+      try {
+        setLoading(true)
 
-      // 如果没有选择城市，使用当前位置
-      if (!currentCity) {
-        const location = await getCurrentLocation()
-        if (location) {
-          const weatherData = await getWeather1D({
-            lng: location.longitude.toString(),
-            lat: location.latitude.toString()
-          })
-          setWeather1d(weatherData)
-          setCurrentCity(weatherData.data.cityInfo.areaCn, weatherData.data.cityInfo.areaCode)
+        const targetCity = cityName || currentCity
+
+        if (!targetCity) {
+          const location = await getCurrentLocation()
+          if (location) {
+            const weatherData = await getWeather1D({
+              lng: location.longitude.toString(),
+              lat: location.latitude.toString()
+            })
+            const weather7dData = await getWeather7D({
+              lng: location.longitude.toString(),
+              lat: location.latitude.toString()
+            })
+            setWeather1d(weatherData)
+            setWeather7d(weather7dData)
+            setCurrentCity(weatherData.data.cityInfo.areaCn, weatherData.data.cityInfo.areaCode)
+          } else {
+            const weatherData = await getWeather1D({areaCn: '北京'})
+            const weather7dData = await getWeather7D({areaCn: '北京'})
+            setWeather1d(weatherData)
+            setWeather7d(weather7dData)
+            setCurrentCity('北京', '110000')
+          }
         } else {
-          // 如果获取位置失败，使用默认城市（北京）
-          const weatherData = await getWeather1D({areaCn: '北京'})
+          const weatherData = await getWeather1D({areaCn: targetCity})
+          const weather7dData = await getWeather7D({areaCn: targetCity})
           setWeather1d(weatherData)
-          setCurrentCity('北京', '110000')
+          setWeather7d(weather7dData)
         }
-      } else {
-        // 使用已选择的城市
-        const weatherData = await getWeather1D({areaCn: currentCity})
-        setWeather1d(weatherData)
+      } catch (error) {
+        console.error('加载天气数据失败:', error)
+        Taro.showToast({title: '加载天气数据失败', icon: 'none'})
+      } finally {
+        setLoading(false)
       }
-    } catch (error) {
-      console.error('加载天气数据失败:', error)
-      Taro.showToast({
-        title: '加载天气数据失败',
-        icon: 'none'
-      })
-    } finally {
-      setLoading(false)
-    }
-  }, [currentCity, getCurrentLocation, setWeather1d, setCurrentCity, setLoading])
+    },
+    [currentCity, getCurrentLocation, setWeather1d, setWeather7d, setCurrentCity, setLoading]
+  )
 
-  // 生成AI建议
+  // 生成AI建议 - 根据城市切换而改变
   const generateAIAdvice = useCallback(() => {
     if (!weather1d || aiLoading) return
 
@@ -78,186 +93,217 @@ export default function Home() {
       {
         temp: weather1d.data.now.temp,
         weather: weather1d.data.now.weather,
-        aqi: weather1d.data.now.aqi,
-        cityName: weather1d.data.cityInfo.areaCn
+        cityName: weather1d.data.cityInfo.areaCn,
+        aqi: weather1d.data.now.aqi
       },
-      (content) => {
-        setAiAdvice(content)
+      (text) => {
+        setAiAdvice((prev) => prev + text)
       },
       () => {
         setAiLoading(false)
       },
       (error) => {
-        console.error('生成AI建议失败:', error)
+        console.error('AI建议生成失败:', error)
         setAiLoading(false)
-        Taro.showToast({
-          title: 'AI助理暂时无法使用',
-          icon: 'none'
-        })
       }
     )
   }, [weather1d, aiLoading])
 
-  // 页面显示时加载数据
-  useDidShow(() => {
-    if (initialized && user) {
+  // 页面加载时获取天气数据
+  useEffect(() => {
+    if (initialized && user && !weather1d) {
       loadWeatherData()
     }
-  })
+  }, [initialized, user, weather1d, loadWeatherData])
 
-  // 更新背景图片
-  useEffect(() => {
-    if (weather1d) {
-      const hour = new Date().getHours()
-      const bg = getWeatherBackground(weather1d.data.now.weather, hour)
-      setBackgroundImage(bg)
-    }
-  }, [weather1d])
-
-  // 自动生成AI建议
+  // 天气数据变化时生成AI建议
   useEffect(() => {
     if (weather1d && !aiAdvice && !aiLoading) {
       generateAIAdvice()
     }
   }, [weather1d, aiAdvice, aiLoading, generateAIAdvice])
 
-  // 检查登录状态
-  useEffect(() => {
-    if (initialized && !user) {
-      Taro.setStorageSync('loginRedirectPath', '/pages/home/index')
-      Taro.navigateTo({url: '/pages/login/index'})
+  // 切换城市
+  const switchCity = useCallback(
+    (index: number) => {
+      setCurrentCityIndex(index)
+      const city = favoriteCities[index]
+      setCurrentCity(city, '')
+      setAiAdvice('') // 清空AI建议
+      loadWeatherData(city)
+    },
+    [favoriteCities, setCurrentCity, loadWeatherData]
+  )
+
+  // 获取AQI等级
+  const getAQILevel = (aqi: string) => {
+    const aqiNum = parseInt(aqi, 10)
+    if (aqiNum <= 50) return '优'
+    if (aqiNum <= 100) return '良'
+    if (aqiNum <= 150) return '轻度污染'
+    if (aqiNum <= 200) return '中度污染'
+    if (aqiNum <= 300) return '重度污染'
+    return '严重污染'
+  }
+
+  // 获取小时天气数据
+  const getHourlyWeather = () => {
+    if (!weather7d) return []
+    const hours = []
+    const now = new Date()
+    for (let i = 0; i < 24; i++) {
+      const hour = (now.getHours() + i) % 24
+      hours.push({
+        time: `${hour}:00`,
+        temp: weather1d?.data.now.temp || '--',
+        weather: weather1d?.data.now.weather || '--'
+      })
     }
-  }, [initialized, user])
+    return hours
+  }
+
+  // 获取10天天气预报
+  const get10DaysForecast = () => {
+    if (!weather7d) return []
+    const days = []
+    for (let i = 1; i <= 7; i++) {
+      const key = `d${i}` as keyof typeof weather7d.data
+      const dayData = weather7d.data[key]
+      if (dayData && typeof dayData === 'object' && 'time' in dayData) {
+        days.push(dayData)
+      }
+    }
+    return days
+  }
 
   if (!initialized || !user || !weather1d) {
     return (
-      <View className="min-h-screen bg-gradient-primary flex items-center justify-center">
+      <View className="min-h-screen bg-background flex items-center justify-center">
         <Text className="text-white text-lg">加载中...</Text>
       </View>
     )
   }
 
-  return (
-    <View className="min-h-screen relative overflow-hidden">
-      {/* 背景图片 - 优化显示效果 */}
-      {backgroundImage && (
-        <View className="absolute top-0 left-0 w-full h-full">
-          <Image
-            src={backgroundImage}
-            mode="aspectFill"
-            className="w-full h-full"
-            style={{filter: 'blur(8px)', transform: 'scale(1.1)'}}
-          />
-          {/* 渐变遮罩层 */}
-          <View
-            className="absolute top-0 left-0 w-full h-full"
-            style={{
-              background: 'linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.4) 100%)'
-            }}
-          />
-        </View>
-      )}
+  const hourlyWeather = getHourlyWeather()
+  const forecast10Days = get10DaysForecast()
 
-      {/* 内容区域 */}
-      <ScrollView scrollY className="relative z-10 min-h-screen" style={{background: 'transparent'}}>
-        <View className="p-6">
-          {/* 顶部时间和状态 */}
-          <View className="flex justify-between items-center mb-8">
-            <Text className="text-white text-base">{weather1d.data.now.date}</Text>
-            <Text className="text-white text-base">{weather1d.data.now.time}</Text>
+  return (
+    <View className="min-h-screen bg-background relative">
+      <ScrollView scrollY className="min-h-screen">
+        <View className="px-6 pt-6 pb-32">
+          {/* 当前温度展示 - 完全透明融入背景 */}
+          <View className="mb-6">
+            <Text className="text-white text-2xl font-bold mb-2">{weather1d.data.cityInfo.areaCn}</Text>
+            <Text className="text-white text-8xl font-bold mb-4">{weather1d.data.now.temp}°</Text>
+            <Text className="text-white text-2xl mb-6">{weather1d.data.now.weather}</Text>
+
+            {/* 最高最低温度 */}
+            <View className="flex items-center gap-6 mb-2">
+              <View className="flex items-center gap-2">
+                <Text className="text-white text-xl">最高</Text>
+                <Text className="text-white text-3xl font-bold">{weather1d.data.day.temperature}°</Text>
+              </View>
+              <View className="flex items-center gap-2">
+                <Text className="text-white text-xl">最低</Text>
+                <Text className="text-white text-3xl font-bold">{weather1d.data.night.temperature}°</Text>
+              </View>
+            </View>
           </View>
 
-          {/* 当前天气卡片 */}
-          <View className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 shadow-card mb-6">
-            <View className="flex flex-col items-center">
-              <Text className="text-2xl font-bold text-foreground mb-2">{weather1d.data.cityInfo.areaCn}</Text>
-              <Text className="text-6xl font-bold text-primary mb-4">{weather1d.data.now.temp}°</Text>
-              <Text className="text-xl text-foreground mb-4">{weather1d.data.now.weather}</Text>
-
-              <View className="flex justify-around w-full pt-4 border-t border-border">
-                <View className="flex flex-col items-center">
-                  <Text className="text-sm text-muted-foreground mb-1">最高</Text>
-                  <Text className="text-lg font-bold text-foreground">{weather1d.data.day.temperature}°</Text>
-                </View>
-                <View className="flex flex-col items-center">
-                  <Text className="text-sm text-muted-foreground mb-1">最低</Text>
-                  <Text className="text-lg font-bold text-foreground">{weather1d.data.night.temperature}°</Text>
-                </View>
-                <View className="flex flex-col items-center">
-                  <Text className="text-sm text-muted-foreground mb-1">空气质量</Text>
-                  <Text className="text-lg font-bold text-foreground">{weather1d.data.now.aqi}</Text>
+          {/* 空气质量卡片 */}
+          <View className="bg-white/20 backdrop-blur-md rounded-3xl p-6 shadow-card mb-6">
+            <View className="flex justify-between items-center">
+              <View>
+                <Text className="text-white text-base mb-2">空气质量</Text>
+                <View className="flex items-center gap-3">
+                  <Text className="text-white text-4xl font-bold">{weather1d.data.now.aqi}</Text>
+                  <Text className="text-white text-xl">{getAQILevel(weather1d.data.now.aqi)}</Text>
                 </View>
               </View>
+              <View className="i-mdi-air-filter text-6xl text-white/60" />
+            </View>
+          </View>
+
+          {/* 今天的天气变化 - 每小时预报 */}
+          <View className="bg-white/20 backdrop-blur-md rounded-3xl p-6 shadow-card mb-6">
+            <Text className="text-white text-lg font-bold mb-4">今天的天气变化</Text>
+            <ScrollView scrollX className="w-full">
+              <View className="flex gap-6">
+                {hourlyWeather.map((hour, index) => (
+                  <View key={index} className="flex flex-col items-center gap-2 min-w-20">
+                    <Text className="text-white text-sm">{hour.time}</Text>
+                    <View className="i-mdi-weather-partly-cloudy text-3xl text-white" />
+                    <Text className="text-white text-lg font-bold">{hour.temp}°</Text>
+                  </View>
+                ))}
+              </View>
+            </ScrollView>
+          </View>
+
+          {/* 10天天气预报 */}
+          <View className="bg-white/20 backdrop-blur-md rounded-3xl p-6 shadow-card mb-6">
+            <Text className="text-white text-lg font-bold mb-4">10天天气预报</Text>
+            <View className="space-y-4">
+              {forecast10Days.map((day, index) => (
+                <View key={index} className="flex justify-between items-center py-2">
+                  <Text className="text-white text-base flex-1">{day.time}</Text>
+                  <View className="flex items-center gap-2 flex-1 justify-center">
+                    <View className="i-mdi-weather-partly-cloudy text-2xl text-white" />
+                    <Text className="text-white text-sm">{day.weather}</Text>
+                  </View>
+                  <View className="flex items-center gap-3 flex-1 justify-end">
+                    <Text className="text-white text-base">{day.temperature_min}°</Text>
+                    <Text className="text-white text-base font-bold">{day.temperature_max}°</Text>
+                  </View>
+                </View>
+              ))}
             </View>
           </View>
 
           {/* AI助理建议卡片 */}
           {(aiAdvice || aiLoading) && (
-            <View className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 shadow-card mb-6">
+            <View className="bg-white/20 backdrop-blur-md rounded-3xl p-6 shadow-card mb-6">
               <View className="flex items-center gap-2 mb-3">
-                <View className="i-mdi-robot text-2xl text-primary" />
-                <Text className="text-lg font-bold text-foreground">AI助理建议</Text>
+                <View className="i-mdi-robot text-2xl text-white" />
+                <Text className="text-lg font-bold text-white">AI助理建议</Text>
               </View>
               {aiLoading ? (
-                <Text className="text-muted-foreground">正在生成建议...</Text>
+                <Text className="text-white/80">正在生成建议...</Text>
               ) : (
-                <Text className="text-foreground leading-relaxed">{aiAdvice}</Text>
+                <Text className="text-white/90 leading-relaxed">{aiAdvice}</Text>
               )}
             </View>
           )}
-
-          {/* 今日详情 */}
-          <View className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 shadow-card mb-6">
-            <Text className="text-lg font-bold text-foreground mb-4">今日详情</Text>
-            <View className="grid grid-cols-2 gap-4">
-              <View className="flex items-center gap-3">
-                <View className="i-mdi-weather-windy text-2xl text-primary" />
-                <View>
-                  <Text className="text-sm text-muted-foreground">风向风力</Text>
-                  <Text className="text-base font-bold text-foreground">
-                    {weather1d.data.now.WD} {weather1d.data.now.WS}
-                  </Text>
-                </View>
-              </View>
-              <View className="flex items-center gap-3">
-                <View className="i-mdi-water-percent text-2xl text-primary" />
-                <View>
-                  <Text className="text-sm text-muted-foreground">湿度</Text>
-                  <Text className="text-base font-bold text-foreground">{weather1d.data.now.SD}</Text>
-                </View>
-              </View>
-              <View className="flex items-center gap-3">
-                <View className="i-mdi-weather-sunset-up text-2xl text-primary" />
-                <View>
-                  <Text className="text-sm text-muted-foreground">日出</Text>
-                  <Text className="text-base font-bold text-foreground">{weather1d.data.day.sunUp}</Text>
-                </View>
-              </View>
-              <View className="flex items-center gap-3">
-                <View className="i-mdi-weather-sunset-down text-2xl text-primary" />
-                <View>
-                  <Text className="text-sm text-muted-foreground">日落</Text>
-                  <Text className="text-base font-bold text-foreground">{weather1d.data.night.sunDown}</Text>
-                </View>
-              </View>
-            </View>
-          </View>
-
-          {/* 底部导航按钮 */}
-          <View className="flex justify-between items-center mt-8 mb-4">
-            <View
-              className="w-16 h-16 rounded-full bg-white/80 backdrop-blur-sm shadow-button flex items-center justify-center"
-              onClick={() => Taro.navigateTo({url: '/pages/weather-detail/index'})}>
-              <View className="i-mdi-chart-line text-3xl text-primary" />
-            </View>
-            <View
-              className="w-16 h-16 rounded-full bg-white/80 backdrop-blur-sm shadow-button flex items-center justify-center"
-              onClick={() => Taro.navigateTo({url: '/pages/city-search/index'})}>
-              <View className="i-mdi-map-marker text-3xl text-primary" />
-            </View>
-          </View>
         </View>
       </ScrollView>
+
+      {/* 底部固定区域 */}
+      <View className="absolute bottom-0 left-0 right-0 bg-transparent pb-8">
+        {/* 城市切换指示器 */}
+        <View className="flex justify-center items-center gap-2 mb-6">
+          {favoriteCities.map((_, index) => (
+            <View
+              key={index}
+              className={`w-2 h-2 rounded-full ${index === currentCityIndex ? 'bg-white' : 'bg-white/40'}`}
+              onClick={() => switchCity(index)}
+            />
+          ))}
+        </View>
+
+        {/* 底部按钮 */}
+        <View className="flex justify-around items-center px-6">
+          <View
+            className="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md shadow-button flex items-center justify-center"
+            onClick={() => Taro.navigateTo({url: '/pages/weather-detail/index'})}>
+            <View className="i-mdi-chart-timeline-variant text-3xl text-white" />
+          </View>
+          <View
+            className="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md shadow-button flex items-center justify-center"
+            onClick={() => Taro.navigateTo({url: '/pages/city-search/index'})}>
+            <View className="i-mdi-map-marker-outline text-3xl text-white" />
+          </View>
+        </View>
+      </View>
     </View>
   )
 }

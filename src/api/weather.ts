@@ -51,7 +51,12 @@ export async function getWeather1D(params: {
 }
 
 // 获取未来7日天气
-export async function getWeather7D(params: {areaCn?: string; areaCode?: string}): Promise<Weather7DResponse> {
+export async function getWeather7D(params: {
+  areaCn?: string
+  areaCode?: string
+  lng?: string
+  lat?: string
+}): Promise<Weather7DResponse> {
   try {
     const response = await Taro.request({
       url: 'https://api-integrations.appmiaoda.com/app-8cd2jaffrojl/api-Pq4DYJKyaROd/lundear/weather7d',
