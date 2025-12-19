@@ -138,15 +138,24 @@ export default function Home() {
   }
 
   return (
-    <View className="min-h-screen relative">
-      {/* 背景图片 */}
+    <View className="min-h-screen relative overflow-hidden">
+      {/* 背景图片 - 优化显示效果 */}
       {backgroundImage && (
-        <Image
-          src={backgroundImage}
-          mode="aspectFill"
-          className="absolute top-0 left-0 w-full h-full"
-          style={{opacity: 0.6}}
-        />
+        <View className="absolute top-0 left-0 w-full h-full">
+          <Image
+            src={backgroundImage}
+            mode="aspectFill"
+            className="w-full h-full"
+            style={{filter: 'blur(8px)', transform: 'scale(1.1)'}}
+          />
+          {/* 渐变遮罩层 */}
+          <View
+            className="absolute top-0 left-0 w-full h-full"
+            style={{
+              background: 'linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.4) 100%)'
+            }}
+          />
+        </View>
       )}
 
       {/* 内容区域 */}

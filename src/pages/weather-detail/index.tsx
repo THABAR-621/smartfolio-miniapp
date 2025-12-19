@@ -95,10 +95,17 @@ export default function WeatherDetail() {
     <View className="min-h-screen bg-background">
       <ScrollView scrollY className="min-h-screen">
         <View className="p-6">
-          {/* 顶部标题 */}
-          <View className="mb-6">
-            <Text className="text-3xl font-bold text-foreground mb-2">{currentCity}</Text>
-            <Text className="text-base text-muted-foreground">15天天气预报</Text>
+          {/* 顶部标题和返回按钮 */}
+          <View className="flex justify-between items-center mb-6">
+            <View className="flex-1">
+              <Text className="text-3xl font-bold text-foreground mb-2">{currentCity}</Text>
+              <Text className="text-base text-muted-foreground">15天天气预报</Text>
+            </View>
+            <View
+              className="w-10 h-10 rounded-full bg-card shadow-card flex items-center justify-center"
+              onClick={() => Taro.navigateBack()}>
+              <View className="i-mdi-arrow-left text-2xl text-foreground" />
+            </View>
           </View>
 
           {/* 视图模式切换 */}
@@ -174,9 +181,7 @@ export default function WeatherDetail() {
           </View>
 
           {/* 底部提示 */}
-          <View className="mt-8 mb-4 text-center">
-            <Text className="text-sm text-muted-foreground">数据来源：天气预报API</Text>
-          </View>
+          <View className="mt-8 mb-4 text-center"></View>
         </View>
       </ScrollView>
     </View>

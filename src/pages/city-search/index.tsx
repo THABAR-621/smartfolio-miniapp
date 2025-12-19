@@ -111,17 +111,24 @@ export default function CitySearch() {
   return (
     <View className="min-h-screen bg-background">
       <View className="p-6">
-        {/* 搜索框 */}
-        <View className="bg-card rounded-2xl p-4 shadow-card mb-6">
-          <View className="flex items-center gap-3">
-            <View className="i-mdi-magnify text-2xl text-muted-foreground" />
-            <Input
-              className="flex-1 text-foreground"
-              type="text"
-              placeholder="搜索城市"
-              value={searchText}
-              onInput={(e) => handleSearch(e.detail.value)}
-            />
+        {/* 顶部搜索框和返回按钮 */}
+        <View className="flex items-center gap-3 mb-6">
+          <View
+            className="w-10 h-10 rounded-full bg-card shadow-card flex items-center justify-center"
+            onClick={() => Taro.navigateBack()}>
+            <View className="i-mdi-arrow-left text-2xl text-foreground" />
+          </View>
+          <View className="flex-1 bg-card rounded-2xl p-4 shadow-card">
+            <View className="flex items-center gap-3">
+              <View className="i-mdi-magnify text-2xl text-muted-foreground" />
+              <Input
+                className="flex-1 text-foreground"
+                type="text"
+                placeholder="搜索城市"
+                value={searchText}
+                onInput={(e) => handleSearch(e.detail.value)}
+              />
+            </View>
           </View>
         </View>
 
