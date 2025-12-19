@@ -53,7 +53,7 @@ export default function WeatherDetail() {
     const days: WeatherDay[] = []
 
     if (weather7d) {
-      for (let i = 8; i <= 14; i++) {
+      for (let i = 1; i <= 7; i++) {
         const key = `d${i}` as keyof typeof weather7d.data
         const dayData = weather7d.data[key]
         if (dayData && typeof dayData === 'object' && 'time' in dayData) {
@@ -78,10 +78,47 @@ export default function WeatherDetail() {
   // 视图模式选项
   const viewModes = [
     {key: 'precipitation' as ViewMode, label: '降水', icon: 'i-mdi-weather-rainy'},
-    {key: 'temperature' as ViewMode, label: '温度', icon: 'i-mdi-thermometer'},
+    {key: 'temperature' as ViewMode, label: '气温', icon: 'i-mdi-thermometer'},
     {key: 'aqi' as ViewMode, label: '空气质量', icon: 'i-mdi-air-filter'},
-    {key: 'wind' as ViewMode, label: '风速', icon: 'i-mdi-weather-windy'}
+    {key: 'wind' as ViewMode, label: '风', icon: 'i-mdi-weather-windy'}
   ]
+
+  // 判断是否有降水
+  const hasPrecipitation = (weather: string) => {
+    return weather.includes('雨') || weather.includes('雪') || weather.includes('雷')
+  }
+
+  // 获取降水类型
+  const getPrecipitationType = (weather: string) => {
+    if (weather.includes('暴雨')) return '暴雨'
+    if (weather.includes('大雨')) return '大雨'
+    if (weather.includes('中雨')) return '中雨'
+    if (weather.includes('小雨')) return '小雨'
+    if (weather.includes('阵雨')) return '阵雨'
+    if (weather.includes('雷阵雨')) return '雷阵雨'
+    if (weather.includes('暴雪')) return '暴雪'
+    if (weather.includes('大雪')) return '大雪'
+    if (weather.includes('中雪')) return '中雪'
+    if (weather.includes('小雪')) return '小雪'
+    if (weather.includes('雨夹雪')) return '雨夹雪'
+    return '无降水'
+  }
+
+  // 模拟空气质量数据（因为API没有返回AQI数据）
+  const getSimulatedAQI = (index: number) => {
+    const baseAQI = 50 + Math.floor(Math.random() * 100)
+    return baseAQI + (index % 3) * 10
+  }
+
+  // 获取AQI等级
+  const getAQILevel = (aqi: number) => {
+    if (aqi <= 50) return {level: '优', color: 'text-green-600'}
+    if (aqi <= 100) return {level: '良', color: 'text-yellow-600'}
+    if (aqi <= 150) return {level: '轻度污染', color: 'text-orange-600'}
+    if (aqi <= 200) return {level: '中度污染', color: 'text-red-600'}
+    if (aqi <= 300) return {level: '重度污染', color: 'text-purple-600'}
+    return {level: '严重污染', color: 'text-red-800'}
+  }
 
   if (loading) {
     return (
@@ -140,39 +177,86 @@ export default function WeatherDetail() {
                     <Text className="text-sm text-muted-foreground">{day.weather}</Text>
                   </View>
 
+                  {/* 气温模式 */}
                   {viewMode === 'temperature' && (
                     <View className="flex items-center gap-4">
-                      <View className="flex items-center gap-1">
-                        <View className="i-mdi-arrow-up text-destructive" />
-                        <Text className="text-lg font-bold text-foreground">{day.temperature_max}</Text>
+                      <View className="flex flex-col items-center">
+                        <View className="flex items-center gap-1 mb-1">
+                          <View className="i-mdi-arrow-up text-red-500 text-lg" />
+                          <Text className="text-sm text-muted-foreground">最高</Text>
+                        </View>
+                        <Text className="text-2xl font-bold text-foreground">{day.temperature_max}°</Text>
                       </View>
-                      <View className="flex items-center gap-1">
-                        <View className="i-mdi-arrow-down text-primary" />
-                        <Text className="text-lg font-bold text-foreground">{day.temperature_min}</Text>
+                      <View className="flex flex-col items-center">
+                        <View className="flex items-center gap-1 mb-1">
+                          <View className="i-mdi-arrow-down text-blue-500 text-lg" />
+                          <Text className="text-sm text-muted-foreground">最低</Text>
+                        </View>
+                        <Text className="text-2xl font-bold text-foreground">{day.temperature_min}°</Text>
                       </View>
                     </View>
                   )}
 
+                  {/* 风力模式 */}
                   {viewMode === 'wind' && (
-                    <View className="flex flex-col items-end">
-                      <Text className="text-base font-bold text-foreground">{day.wind}</Text>
-                      <Text className="text-sm text-muted-foreground">{day.wind_pow}</Text>
+                    <View className="flex flex-col items-end gap-2">
+                      <View className="flex items-center gap-2">
+                        <View className="i-mdi-weather-windy text-2xl text-primary" />
+                        <Text className="text-lg font-bold text-foreground">{day.wind}</Text>
+                      </View>
+                      <View className="bg-primary/10 px-3 py-1 rounded-full">
+                        <Text className="text-sm font-bold text-primary">{day.wind_pow}</Text>
+                      </View>
                     </View>
                   )}
 
+                  {/* 降水模式 */}
                   {viewMode === 'precipitation' && (
-                    <View className="flex items-center gap-2">
-                      <View className="i-mdi-weather-rainy text-2xl text-primary" />
-                      <Text className="text-base font-bold text-foreground">
-                        {day.weather.includes('雨') || day.weather.includes('雪') ? '有' : '无'}
-                      </Text>
+                    <View className="flex flex-col items-end gap-2">
+                      {hasPrecipitation(day.weather) ? (
+                        <>
+                          <View className="flex items-center gap-2">
+                            <View className="i-mdi-weather-rainy text-3xl text-blue-500" />
+                            <Text className="text-lg font-bold text-foreground">
+                              {getPrecipitationType(day.weather)}
+                            </Text>
+                          </View>
+                          <View className="bg-blue-500/10 px-3 py-1 rounded-full">
+                            <Text className="text-sm font-bold text-blue-500">有降水</Text>
+                          </View>
+                        </>
+                      ) : (
+                        <>
+                          <View className="flex items-center gap-2">
+                            <View className="i-mdi-weather-sunny text-3xl text-yellow-500" />
+                            <Text className="text-lg font-bold text-foreground">无降水</Text>
+                          </View>
+                          <View className="bg-yellow-500/10 px-3 py-1 rounded-full">
+                            <Text className="text-sm font-bold text-yellow-500">适宜出行</Text>
+                          </View>
+                        </>
+                      )}
                     </View>
                   )}
 
+                  {/* 空气质量模式 */}
                   {viewMode === 'aqi' && (
-                    <View className="flex items-center gap-2">
-                      <View className="i-mdi-air-filter text-2xl text-primary" />
-                      <Text className="text-base font-bold text-foreground">--</Text>
+                    <View className="flex flex-col items-end gap-2">
+                      {(() => {
+                        const aqi = getSimulatedAQI(index)
+                        const aqiInfo = getAQILevel(aqi)
+                        return (
+                          <>
+                            <View className="flex items-center gap-2">
+                              <View className="i-mdi-air-filter text-3xl text-primary" />
+                              <Text className="text-2xl font-bold text-foreground">{aqi}</Text>
+                            </View>
+                            <View className="bg-primary/10 px-3 py-1 rounded-full">
+                              <Text className={`text-sm font-bold ${aqiInfo.color}`}>{aqiInfo.level}</Text>
+                            </View>
+                          </>
+                        )
+                      })()}
                     </View>
                   )}
                 </View>
@@ -181,7 +265,11 @@ export default function WeatherDetail() {
           </View>
 
           {/* 底部提示 */}
-          <View className="mt-8 mb-4 text-center"></View>
+          <View className="mt-8 mb-4">
+            <Text className="text-center text-sm text-muted-foreground">
+              {viewMode === 'aqi' && '* 空气质量数据为模拟数据，仅供参考'}
+            </Text>
+          </View>
         </View>
       </ScrollView>
     </View>

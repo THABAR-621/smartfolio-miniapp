@@ -19,11 +19,11 @@ export function generateWeatherAdvice(
     {
       role: 'system',
       content:
-        '你是天气通的智能AI助理。请根据具体天气情况给出针对性建议：晴天建议防晒；雨天建议带伞；温度低建议保暖；温度高建议防暑；空气质量差建议戴口罩减少外出。每次回复控制在4-5句话，总字数不超过40字。'
+        '你是天气通的智能AI助理。请根据具体天气情况给出简洁实用的建议：晴天建议防晒；雨天建议带伞；温度低建议保暖；温度高建议防暑；空气质量差建议戴口罩减少外出。用自然的语言表达，不要重复内容，几句话说清楚即可。'
     },
     {
       role: 'user',
-      content: `${weatherData.cityName}当前天气：${weatherData.weather}，温度${weatherData.temp}℃，空气质量指数${weatherData.aqi}。请根据这些具体情况给出今日出行建议。`
+      content: `${weatherData.cityName}当前天气：${weatherData.weather}，温度${weatherData.temp}℃，空气质量指数${weatherData.aqi}。请给出今日出行建议。`
     }
   ]
 
