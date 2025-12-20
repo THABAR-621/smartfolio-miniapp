@@ -208,28 +208,30 @@ export default function Home() {
 
           {/* 主要天气信息卡片 */}
           <View className="bg-white/20 backdrop-blur-md rounded-3xl p-6 shadow-lg mb-6">
-            {/* 城市名称 */}
-            <Text className="text-4xl font-bold text-foreground text-center mb-6">{currentCity}</Text>
+            {/* 城市名称 - 居中 */}
+            <View className="flex flex-col items-center mb-6">
+              <Text className="text-4xl font-bold text-foreground text-center">{currentCity}</Text>
+            </View>
 
-            {/* 当前温度 */}
-            <View className="flex items-center justify-center mb-4">
+            {/* 当前温度 - 居中 */}
+            <View className="flex flex-row items-center justify-center mb-4">
               <Text className="text-8xl font-bold text-foreground" style={{letterSpacing: '-0.05em'}}>
                 {weather1d.data.now.temp}
               </Text>
               <Text className="text-5xl font-bold text-foreground">°</Text>
             </View>
 
-            {/* 最高最低温度 */}
-            <View className="flex justify-center items-center mb-4">
-              <View className="flex items-center gap-6">
-                <View className="flex items-center gap-2">
+            {/* 最高最低温度 - 居中 */}
+            <View className="flex flex-row justify-center items-center mb-4">
+              <View className="flex flex-row items-center gap-6">
+                <View className="flex flex-row items-center gap-2">
                   <View className="flex flex-col items-center">
                     <Text className="text-sm text-foreground mb-1">最</Text>
                     <Text className="text-sm text-foreground">高</Text>
                   </View>
                   <Text className="text-3xl font-bold text-foreground">{weather1d.data.day.temperature}°</Text>
                 </View>
-                <View className="flex items-center gap-2">
+                <View className="flex flex-row items-center gap-2">
                   <View className="flex flex-col items-center">
                     <Text className="text-sm text-foreground mb-1">最</Text>
                     <Text className="text-sm text-foreground">低</Text>
@@ -239,8 +241,10 @@ export default function Home() {
               </View>
             </View>
 
-            {/* 天气描述 */}
-            <Text className="text-xl text-foreground text-center">{weather1d.data.now.weather}</Text>
+            {/* 天气描述 - 居中 */}
+            <View className="flex flex-col items-center">
+              <Text className="text-xl text-foreground text-center">{weather1d.data.now.weather}</Text>
+            </View>
           </View>
 
           {/* 空气质量卡片 */}
