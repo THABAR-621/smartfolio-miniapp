@@ -21,12 +21,19 @@ export default function Home() {
   // 加载用户信息
   const loadUserInfo = useCallback(async () => {
     try {
+      console.log('开始加载用户信息...')
+
       // 检查是否是游客模式
       const guestMode = Taro.getStorageSync('isGuestMode')
       if (guestMode) {
+        console.log('游客模式，从本地存储加载用户信息')
+        // 从本地存储加载游客信息
+        const guestNickname = Taro.getStorageSync('guestNickname') || '游客'
+        const guestAvatar = Taro.getStorageSync('guestAvatar') || null
+        console.log('游客信息:', {nickname: guestNickname, avatar: guestAvatar})
         setUserInfo({
-          nickname: '游客',
-          avatar: null
+          nickname: guestNickname,
+          avatar: guestAvatar
         })
         return
       }
@@ -41,12 +48,19 @@ export default function Home() {
         return
       }
 
+      console.log('登录用户，从数据库加载用户信息，用户ID:', session.user.id)
+
       // 获取用户信息
-      const {data: profile} = await supabase
+      const {data: profile, error} = await supabase
         .from('profiles')
         .select('nickname, avatar')
         .eq('id', session.user.id)
         .single()
+
+      if (error) {
+        console.error('查询用户信息失败:', error)
+        return
+      }
 
       if (profile) {
         console.log('用户信息已更新:', profile)
@@ -54,6 +68,8 @@ export default function Home() {
           nickname: profile.nickname || '用户',
           avatar: profile.avatar
         })
+      } else {
+        console.log('未找到用户信息')
       }
     } catch (error) {
       console.error('获取用户信息失败:', error)
@@ -207,11 +223,9 @@ export default function Home() {
 
   return (
     <View className="min-h-screen" style={{backgroundColor: '#E0F2FE'}}>
-      {/* 用户信息区域 */}
-      <View className="p-4 flex justify-between items-center">
-        {/* API测试按钮 */}
-
-        {/* 用户信息 */}
+      {/* 用户信息区域 - 左上角 */}
+      <View className="p-4 flex justify-start items-center">
+        {/* 用户信息 - 显示在左上角 */}
         <View
           className="flex items-center gap-2 bg-white/30 backdrop-blur-md rounded-full px-4 py-2"
           onClick={() => Taro.navigateTo({url: '/pages/profile/index'})}>
