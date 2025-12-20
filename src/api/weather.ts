@@ -12,6 +12,10 @@ export async function getWeather1D(params: {
   lat?: string
 }): Promise<Weather1DResponse> {
   try {
+    console.log('=== 开始请求当日天气 ===')
+    console.log('请求参数:', params)
+    console.log('APP_ID:', APP_ID)
+
     const response = await Taro.request({
       url: 'https://api-integrations.appmiaoda.com/app-8cd2jaffrojl/api-bJ0Aaln8LR51/lundear/weather1d',
       method: 'POST',
@@ -29,6 +33,9 @@ export async function getWeather1D(params: {
       }
     })
 
+    console.log('响应状态码:', response.statusCode)
+    console.log('响应数据:', response.data)
+
     if (response.statusCode !== 200) {
       throw new Error(`请求失败: ${response.statusCode}`)
     }
@@ -36,16 +43,23 @@ export async function getWeather1D(params: {
     const result = response.data as Weather1DResponse
 
     if (result.status === 999) {
+      console.error('API返回错误999:', result.msg)
       throw new Error(result.msg || '天气API请求失败')
     }
 
     if (result.status !== 0) {
+      console.error('API返回错误:', result.status, result.msg)
       throw new Error(result.msg || '获取天气数据失败')
     }
 
+    console.log('=== 当日天气请求成功 ===')
     return result
   } catch (error) {
     console.error('获取当日天气失败:', error)
+    if (error instanceof Error) {
+      console.error('错误详情:', error.message)
+      console.error('错误堆栈:', error.stack)
+    }
     throw error
   }
 }
@@ -58,6 +72,10 @@ export async function getWeather7D(params: {
   lat?: string
 }): Promise<Weather7DResponse> {
   try {
+    console.log('=== 开始请求7日天气 ===')
+    console.log('请求参数:', params)
+    console.log('APP_ID:', APP_ID)
+
     const response = await Taro.request({
       url: 'https://api-integrations.appmiaoda.com/app-8cd2jaffrojl/api-Pq4DYJKyaROd/lundear/weather7d',
       method: 'POST',
@@ -68,6 +86,9 @@ export async function getWeather7D(params: {
       data: params
     })
 
+    console.log('响应状态码:', response.statusCode)
+    console.log('响应数据:', response.data)
+
     if (response.statusCode !== 200) {
       throw new Error(`请求失败: ${response.statusCode}`)
     }
@@ -75,16 +96,23 @@ export async function getWeather7D(params: {
     const result = response.data as Weather7DResponse
 
     if (result.status === 999) {
+      console.error('API返回错误999:', result.msg)
       throw new Error(result.msg || '天气API请求失败')
     }
 
     if (result.status !== 0) {
+      console.error('API返回错误:', result.status, result.msg)
       throw new Error(result.msg || '获取天气数据失败')
     }
 
+    console.log('=== 7日天气请求成功 ===')
     return result
   } catch (error) {
     console.error('获取7日天气失败:', error)
+    if (error instanceof Error) {
+      console.error('错误详情:', error.message)
+      console.error('错误堆栈:', error.stack)
+    }
     throw error
   }
 }
@@ -92,6 +120,10 @@ export async function getWeather7D(params: {
 // 获取未来8-15日天气
 export async function getWeather15D(params: {areaCn?: string; areaCode?: string}): Promise<Weather15DResponse> {
   try {
+    console.log('=== 开始请求8-15日天气 ===')
+    console.log('请求参数:', params)
+    console.log('APP_ID:', APP_ID)
+
     const response = await Taro.request({
       url: 'https://api-integrations.appmiaoda.com/app-8cd2jaffrojl/api-Pq4DYJKyaROd/lundear/weather15d',
       method: 'POST',
@@ -102,6 +134,9 @@ export async function getWeather15D(params: {areaCn?: string; areaCode?: string}
       data: params
     })
 
+    console.log('响应状态码:', response.statusCode)
+    console.log('响应数据:', response.data)
+
     if (response.statusCode !== 200) {
       throw new Error(`请求失败: ${response.statusCode}`)
     }
@@ -109,16 +144,23 @@ export async function getWeather15D(params: {areaCn?: string; areaCode?: string}
     const result = response.data as Weather15DResponse
 
     if (result.status === 999) {
+      console.error('API返回错误999:', result.msg)
       throw new Error(result.msg || '天气API请求失败')
     }
 
     if (result.status !== 0) {
+      console.error('API返回错误:', result.status, result.msg)
       throw new Error(result.msg || '获取天气数据失败')
     }
 
+    console.log('=== 8-15日天气请求成功 ===')
     return result
   } catch (error) {
     console.error('获取8-15日天气失败:', error)
+    if (error instanceof Error) {
+      console.error('错误详情:', error.message)
+      console.error('错误堆栈:', error.stack)
+    }
     throw error
   }
 }

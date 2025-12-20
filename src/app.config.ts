@@ -7,7 +7,8 @@ const pages = [
   'pages/register/index',
   'pages/phone-login/index',
   'pages/phone-register/index',
-  'pages/profile/index'
+  'pages/profile/index',
+  'pages/api-test/index'
 ]
 
 export default {

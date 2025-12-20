@@ -172,7 +172,16 @@ export default function Home() {
   return (
     <View className="min-h-screen" style={{backgroundColor: '#E0F2FE'}}>
       {/* 用户信息区域 */}
-      <View className="p-4 flex justify-end">
+      <View className="p-4 flex justify-between items-center">
+        {/* API测试按钮 */}
+        <View
+          className="flex items-center gap-2 bg-white/30 backdrop-blur-md rounded-full px-4 py-2"
+          onClick={() => Taro.navigateTo({url: '/pages/api-test/index'})}>
+          <View className="i-mdi-bug text-xl text-foreground" />
+          <Text className="text-sm text-foreground break-keep">测试</Text>
+        </View>
+
+        {/* 用户信息 */}
         <View
           className="flex items-center gap-2 bg-white/30 backdrop-blur-md rounded-full px-4 py-2"
           onClick={() => Taro.navigateTo({url: '/pages/profile/index'})}>
