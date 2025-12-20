@@ -18,6 +18,48 @@ export default function Home() {
     avatar: null
   })
 
+  // 加载用户信息
+  const loadUserInfo = useCallback(async () => {
+    try {
+      // 检查是否是游客模式
+      const guestMode = Taro.getStorageSync('isGuestMode')
+      if (guestMode) {
+        setUserInfo({
+          nickname: '游客',
+          avatar: null
+        })
+        return
+      }
+
+      // 获取当前登录用户
+      const {
+        data: {session}
+      } = await supabase.auth.getSession()
+
+      if (!session) {
+        console.log('未登录，无法获取用户信息')
+        return
+      }
+
+      // 获取用户信息
+      const {data: profile} = await supabase
+        .from('profiles')
+        .select('nickname, avatar')
+        .eq('id', session.user.id)
+        .single()
+
+      if (profile) {
+        console.log('用户信息已更新:', profile)
+        setUserInfo({
+          nickname: profile.nickname || '用户',
+          avatar: profile.avatar
+        })
+      }
+    } catch (error) {
+      console.error('获取用户信息失败:', error)
+    }
+  }, [])
+
   // 检查登录状态（只执行一次）
   useEffect(() => {
     if (authChecked) return
@@ -61,19 +103,8 @@ export default function Home() {
         setIsLoggedIn(true)
         setAuthChecked(true)
 
-        // 获取用户信息
-        const {data: profile} = await supabase
-          .from('profiles')
-          .select('nickname, avatar')
-          .eq('id', session.user.id)
-          .single()
-        if (profile) {
-          console.log('用户信息:', profile)
-          setUserInfo({
-            nickname: profile.nickname || '用户',
-            avatar: profile.avatar
-          })
-        }
+        // 加载用户信息
+        await loadUserInfo()
 
         // 如果没有城市数据，设置默认城市
         if (!currentCity) {
@@ -93,7 +124,7 @@ export default function Home() {
     }
 
     checkAuth()
-  }, [authChecked, setCurrentCity, currentCity])
+  }, [authChecked, setCurrentCity, currentCity, loadUserInfo])
 
   // 加载当日天气数据
   const loadWeatherData = useCallback(async () => {
@@ -131,6 +162,10 @@ export default function Home() {
 
   // 页面显示时加载数据
   useDidShow(() => {
+    console.log('页面显示，刷新数据...')
+    // 刷新用户信息（头像和昵称）
+    loadUserInfo()
+    // 刷新天气数据
     if (authChecked && currentCity) {
       loadWeatherData()
     }
@@ -337,5 +372,5 @@ export default function Home() {
         </View>
       </ScrollView>
     </View>
-  );
+  )
 }
