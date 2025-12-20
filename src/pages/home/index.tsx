@@ -175,12 +175,6 @@ export default function Home() {
       {/* 用户信息区域 */}
       <View className="p-4 flex justify-between items-center">
         {/* API测试按钮 */}
-        <View
-          className="flex items-center gap-2 bg-white/30 backdrop-blur-md rounded-full px-4 py-2"
-          onClick={() => Taro.navigateTo({url: '/pages/api-test/index'})}>
-          <View className="i-mdi-bug text-xl text-foreground" />
-          <Text className="text-sm text-foreground break-keep">测试</Text>
-        </View>
 
         {/* 用户信息 */}
         <View
@@ -198,13 +192,9 @@ export default function Home() {
           <Text className="text-sm text-foreground break-keep">{userInfo.nickname}</Text>
         </View>
       </View>
-
       <ScrollView scrollY className="min-h-screen" style={{background: 'transparent'}}>
         <View className="p-6">
           {/* 顶部时间 */}
-          <View className="mb-8">
-            <Text className="text-sm text-foreground opacity-60">{weather1d.data.now.time}</Text>
-          </View>
 
           {/* 主要天气信息卡片 */}
           <View className="bg-white/20 backdrop-blur-md rounded-3xl p-6 shadow-lg mb-6">
@@ -246,7 +236,6 @@ export default function Home() {
               <Text className="text-xl text-foreground text-center">{weather1d.data.now.weather}</Text>
             </View>
           </View>
-
           {/* 空气质量卡片 */}
           <View className="bg-white/20 backdrop-blur-md rounded-3xl p-6 shadow-lg mb-6">
             <View className="flex justify-between items-center">
@@ -260,7 +249,6 @@ export default function Home() {
               </View>
             </View>
           </View>
-
           {/* 24小时天气预报 */}
           <View className="bg-white/20 backdrop-blur-md rounded-3xl p-6 shadow-lg mb-6">
             <Text className="text-lg font-bold text-foreground mb-4">24小时预报</Text>
@@ -282,7 +270,6 @@ export default function Home() {
               </View>
             </ScrollView>
           </View>
-
           {/* 10天天气预报 */}
           <View className="bg-white/20 backdrop-blur-md rounded-3xl p-6 shadow-lg mb-6">
             <Text className="text-lg font-bold text-foreground mb-4">10天预报</Text>
@@ -313,7 +300,6 @@ export default function Home() {
               })}
             </View>
           </View>
-
           {/* 底部导航按钮 */}
           <View className="relative px-8 mb-8">
             <View className="flex justify-between items-center">
@@ -351,5 +337,5 @@ export default function Home() {
         </View>
       </ScrollView>
     </View>
-  )
+  );
 }
