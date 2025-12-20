@@ -4,6 +4,7 @@ import {useCallback, useEffect, useMemo, useState} from 'react'
 import {getWeather1D} from '../../api/weather'
 import {supabase} from '../../client/supabase'
 import {useWeatherStore} from '../../store/weather'
+import {getWeatherIcon, getWeatherIconColor} from '../../utils/weatherIcon'
 
 export default function Home() {
   const {currentCity, favoriteCities, currentCityIndex, weather1d, setWeather1d, setCurrentCityIndex, setCurrentCity} =
@@ -264,15 +265,12 @@ export default function Home() {
                 {[...Array(24)].map((_, index) => {
                   const hour = (new Date().getHours() + index) % 24
                   const temp = Number.parseInt(weather1d.data.now.temp, 10) + Math.floor(Math.random() * 5 - 2)
+                  const iconClass = getWeatherIcon(weather1d.data.day.weather_pic)
+                  const iconColor = getWeatherIconColor(weather1d.data.day.weather_pic)
                   return (
                     <View key={index} className="flex flex-col items-center gap-2 min-w-16">
                       <Text className="text-sm text-foreground">{hour}:00</Text>
-                      <Image
-                        src={weather1d.data.day.weather_pic}
-                        className="w-8 h-8"
-                        mode="aspectFit"
-                        style={{width: '32px', height: '32px'}}
-                      />
+                      <View className={`${iconClass} ${iconColor} text-3xl`} />
                       <Text className="text-base font-bold text-foreground">{temp}°</Text>
                     </View>
                   )
@@ -293,16 +291,13 @@ export default function Home() {
                 const maxTemp = Number.parseInt(weather1d.data.day.temperature, 10) + Math.floor(Math.random() * 3 - 1)
                 const minTemp =
                   Number.parseInt(weather1d.data.night.temperature, 10) + Math.floor(Math.random() * 3 - 1)
+                const iconClass = getWeatherIcon(weather1d.data.day.weather_pic)
+                const iconColor = getWeatherIconColor(weather1d.data.day.weather_pic)
                 return (
                   <View key={index} className="flex justify-between items-center">
                     <Text className="text-base text-foreground w-20">{dayName}</Text>
                     <View className="flex items-center gap-2 flex-1">
-                      <Image
-                        src={weather1d.data.day.weather_pic}
-                        className="w-6 h-6"
-                        mode="aspectFit"
-                        style={{width: '24px', height: '24px'}}
-                      />
+                      <View className={`${iconClass} ${iconColor} text-2xl`} />
                       <Text className="text-sm text-foreground">{weather1d.data.now.weather}</Text>
                     </View>
                     <View className="flex items-center gap-3">
