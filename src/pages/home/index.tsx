@@ -23,29 +23,40 @@ export default function Home() {
 
     const checkAuth = async () => {
       try {
+        console.log('开始检查登录状态...')
+
         // 检查是否是游客模式
         const guestMode = Taro.getStorageSync('isGuestMode')
+        console.log('游客模式:', guestMode)
+
         if (guestMode) {
           setIsGuestMode(true)
           setIsLoggedIn(true)
           setAuthChecked(true)
+          console.log('游客模式已设置')
 
           // 如果没有城市数据，设置默认城市
           if (!currentCity) {
+            console.log('设置默认城市: 北京市')
             setCurrentCity('北京市', '110000')
           }
           return
         }
 
         // 检查登录状态
+        console.log('检查Supabase登录状态...')
         const {
           data: {session}
         } = await supabase.auth.getSession()
+
         if (!session) {
+          console.log('未登录，跳转到登录页面')
           // 未登录，跳转到登录页面
           Taro.reLaunch({url: '/pages/login/index'})
           return
         }
+
+        console.log('已登录，用户ID:', session.user.id)
         setIsLoggedIn(true)
         setAuthChecked(true)
 
@@ -56,6 +67,7 @@ export default function Home() {
           .eq('id', session.user.id)
           .single()
         if (profile) {
+          console.log('用户信息:', profile)
           setUserInfo({
             nickname: profile.nickname || '用户',
             avatar: profile.avatar
@@ -64,38 +76,57 @@ export default function Home() {
 
         // 如果没有城市数据，设置默认城市
         if (!currentCity) {
+          console.log('设置默认城市: 北京市')
           setCurrentCity('北京市', '110000')
         }
       } catch (error) {
         console.error('检查登录状态失败:', error)
-        Taro.reLaunch({url: '/pages/login/index'})
+        Taro.showToast({
+          title: '登录检查失败',
+          icon: 'none'
+        })
+        setTimeout(() => {
+          Taro.reLaunch({url: '/pages/login/index'})
+        }, 1500)
       }
     }
 
     checkAuth()
-  }, [authChecked, currentCity, setCurrentCity])
+  }, [authChecked, setCurrentCity, currentCity])
 
   // 加载当日天气数据
   const loadWeatherData = useCallback(async () => {
     if (!currentCity) {
+      console.log('没有城市数据，跳过加载')
       setLoading(false)
       return
     }
 
     try {
+      console.log('开始加载天气数据，城市:', currentCity)
       setLoading(true)
       const weather1dData = await getWeather1D({areaCn: currentCity})
+      console.log('天气数据加载成功:', weather1dData)
       setWeather1d(weather1dData)
     } catch (error) {
       console.error('加载天气数据失败:', error)
       Taro.showToast({
-        title: '加载天气数据失败',
-        icon: 'none'
+        title: '加载天气数据失败，请重试',
+        icon: 'none',
+        duration: 2000
       })
     } finally {
       setLoading(false)
     }
   }, [currentCity, setWeather1d])
+
+  // 当认证完成且有城市数据时，加载天气数据
+  useEffect(() => {
+    if (authChecked && currentCity) {
+      console.log('认证完成，开始加载天气数据')
+      loadWeatherData()
+    }
+  }, [authChecked, currentCity, loadWeatherData])
 
   // 页面显示时加载数据
   useDidShow(() => {
@@ -129,7 +160,11 @@ export default function Home() {
   if (loading || !weather1d) {
     return (
       <View className="min-h-screen flex items-center justify-center" style={{backgroundColor: '#E0F2FE'}}>
-        <Text className="text-foreground text-lg">加载中...</Text>
+        <View className="flex flex-col items-center gap-4">
+          <View className="i-mdi-loading text-5xl text-primary animate-spin" />
+          <Text className="text-foreground text-lg">加载中...</Text>
+          <Text className="text-muted-foreground text-sm">正在获取天气数据</Text>
+        </View>
       </View>
     )
   }

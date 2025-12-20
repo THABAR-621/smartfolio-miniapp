@@ -15,6 +15,7 @@ export default function WeatherDetail() {
   // 加载15天天气数据
   const loadWeatherData = useCallback(async () => {
     if (!currentCity) {
+      console.log('天气详情页：没有城市数据')
       Taro.showToast({
         title: '请先选择城市',
         icon: 'none'
@@ -23,18 +24,22 @@ export default function WeatherDetail() {
     }
 
     try {
+      console.log('天气详情页：开始加载数据，城市:', currentCity)
       setLoading(true)
       const [weather7dData, weather15dData] = await Promise.all([
         getWeather7D({areaCn: currentCity}),
         getWeather15D({areaCn: currentCity})
       ])
+      console.log('天气详情页：7天数据:', weather7dData)
+      console.log('天气详情页：8-15天数据:', weather15dData)
       setWeather7d(weather7dData)
       setWeather15d(weather15dData)
     } catch (error) {
-      console.error('加载天气数据失败:', error)
+      console.error('天气详情页：加载天气数据失败:', error)
       Taro.showToast({
-        title: '加载天气数据失败',
-        icon: 'none'
+        title: '加载天气数据失败，请重试',
+        icon: 'none',
+        duration: 2000
       })
     } finally {
       setLoading(false)
@@ -43,7 +48,8 @@ export default function WeatherDetail() {
 
   // 页面显示时加载数据
   useDidShow(() => {
-    if (currentCity && !weather7d && !weather15d) {
+    console.log('天气详情页：页面显示，当前城市:', currentCity)
+    if (currentCity) {
       loadWeatherData()
     }
   })
@@ -123,7 +129,26 @@ export default function WeatherDetail() {
   if (loading) {
     return (
       <View className="min-h-screen bg-background flex items-center justify-center">
-        <Text className="text-foreground text-lg">加载中...</Text>
+        <View className="flex flex-col items-center gap-4">
+          <View className="i-mdi-loading text-5xl text-primary animate-spin" />
+          <Text className="text-foreground text-lg">加载中...</Text>
+        </View>
+      </View>
+    )
+  }
+
+  // 空数据提示
+  if (allWeatherDays.length === 0) {
+    return (
+      <View className="min-h-screen bg-background flex items-center justify-center">
+        <View className="flex flex-col items-center gap-4 p-8">
+          <View className="i-mdi-weather-cloudy text-7xl text-muted-foreground" />
+          <Text className="text-foreground text-lg">暂无天气数据</Text>
+          <Text className="text-muted-foreground text-sm text-center">请检查网络连接或稍后重试</Text>
+          <View className="mt-4 bg-primary px-6 py-3 rounded-full" onClick={() => loadWeatherData()}>
+            <Text className="text-white font-bold">重新加载</Text>
+          </View>
+        </View>
       </View>
     )
   }
