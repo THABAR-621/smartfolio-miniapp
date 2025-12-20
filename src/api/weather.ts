@@ -1,5 +1,6 @@
 import Taro from '@tarojs/taro'
 import type {Weather1DResponse, Weather7DResponse, Weather15DResponse} from '../db/types'
+import {formatCityName} from '../utils/cityName'
 
 const APP_ID = process.env.TARO_APP_APP_ID || ''
 
@@ -13,7 +14,15 @@ export async function getWeather1D(params: {
 }): Promise<Weather1DResponse> {
   try {
     console.log('=== 开始请求当日天气 ===')
-    console.log('请求参数:', params)
+    console.log('原始请求参数:', params)
+
+    // 格式化城市名称，去掉"市"、"省"等后缀
+    const formattedParams = {
+      ...params,
+      areaCn: params.areaCn ? formatCityName(params.areaCn) : params.areaCn
+    }
+
+    console.log('格式化后的请求参数:', formattedParams)
     console.log('APP_ID:', APP_ID)
 
     const response = await Taro.request({
@@ -24,7 +33,7 @@ export async function getWeather1D(params: {
         'X-App-Id': APP_ID
       },
       data: {
-        ...params,
+        ...formattedParams,
         needalarm: '1',
         needIndex: '1',
         needObserve: '0',
@@ -73,7 +82,15 @@ export async function getWeather7D(params: {
 }): Promise<Weather7DResponse> {
   try {
     console.log('=== 开始请求7日天气 ===')
-    console.log('请求参数:', params)
+    console.log('原始请求参数:', params)
+
+    // 格式化城市名称，去掉"市"、"省"等后缀
+    const formattedParams = {
+      ...params,
+      areaCn: params.areaCn ? formatCityName(params.areaCn) : params.areaCn
+    }
+
+    console.log('格式化后的请求参数:', formattedParams)
     console.log('APP_ID:', APP_ID)
 
     const response = await Taro.request({
@@ -83,7 +100,7 @@ export async function getWeather7D(params: {
         'Content-Type': 'application/json',
         'X-App-Id': APP_ID
       },
-      data: params
+      data: formattedParams
     })
 
     console.log('响应状态码:', response.statusCode)
@@ -121,7 +138,15 @@ export async function getWeather7D(params: {
 export async function getWeather15D(params: {areaCn?: string; areaCode?: string}): Promise<Weather15DResponse> {
   try {
     console.log('=== 开始请求8-15日天气 ===')
-    console.log('请求参数:', params)
+    console.log('原始请求参数:', params)
+
+    // 格式化城市名称，去掉"市"、"省"等后缀
+    const formattedParams = {
+      ...params,
+      areaCn: params.areaCn ? formatCityName(params.areaCn) : params.areaCn
+    }
+
+    console.log('格式化后的请求参数:', formattedParams)
     console.log('APP_ID:', APP_ID)
 
     const response = await Taro.request({
@@ -131,7 +156,7 @@ export async function getWeather15D(params: {areaCn?: string; areaCode?: string}
         'Content-Type': 'application/json',
         'X-App-Id': APP_ID
       },
-      data: params
+      data: formattedParams
     })
 
     console.log('响应状态码:', response.statusCode)

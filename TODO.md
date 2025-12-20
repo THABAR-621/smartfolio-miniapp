@@ -54,6 +54,30 @@
 ✅ 项目结构完整
 
 ## 最新更新（2025-12-19）
+### 天气数据加载问题修复（第十一版）
+- ✅ 发现并修复根本问题：城市名称格式错误
+  - API要求：`"北京"` 而不是 `"北京市"`
+  - 手动测试验证：使用curl测试API，确认格式要求
+- ✅ 创建城市名称格式化工具（src/utils/cityName.ts）：
+  - formatCityName：去掉"市"、"省"、"自治区"等后缀
+  - formatCityNameForDisplay：保留完整名称用于显示
+  - isValidCityName：验证城市名称有效性
+- ✅ 修改所有天气API调用：
+  - getWeather1D：添加城市名称格式化
+  - getWeather7D：添加城市名称格式化
+  - getWeather15D：添加城市名称格式化
+  - 增强日志：显示原始和格式化后的参数
+- ✅ API测试验证：
+  - 当日天气API：✅ 成功
+  - 7日天气API：✅ 成功
+  - 8-15日天气API：✅ 成功
+- ✅ 创建详细的修复文档：
+  - WEATHER_DATA_FIX.md：问题分析、解决方案、验证结果
+- ✅ 代码质量：
+  - 通过所有lint检查
+  - TypeScript类型安全
+  - 详细的代码注释
+
 ### API调试功能完善（第十版）
 - ✅ 添加详细的API日志系统：
   - 在所有API函数中添加详细的console.log
