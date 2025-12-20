@@ -166,7 +166,14 @@ pnpm run lint
 - ✅ 无需手动刷新页面
 - ✅ 流畅的用户体验
 
-详细说明请查看：[用户信息更新说明](./USER_INFO_UPDATE_FIX.md)
+**测试方法**：
+1. 进入个人中心修改昵称或头像
+2. 保存后返回主页
+3. 查看右上角是否显示最新的昵称和头像
+
+详细说明请查看：
+- [用户信息更新说明](./USER_INFO_UPDATE_FIX.md) - 技术实现细节
+- [用户信息同步测试指南](./USER_INFO_SYNC_TEST.md) - 完整测试步骤 ⭐
 
 ---
 
@@ -340,7 +347,8 @@ APP_ID: app-8cd2jaffrojl
 ## 相关文档
 
 - [用户指南](./USER_GUIDE.md) - 详细的功能使用说明
-- [用户信息更新说明](./USER_INFO_UPDATE_FIX.md) - 用户信息实时更新功能的详细说明 ⭐
+- [用户信息同步测试指南](./USER_INFO_SYNC_TEST.md) - 用户信息实时更新功能的完整测试步骤 ⭐
+- [用户信息更新说明](./USER_INFO_UPDATE_FIX.md) - 用户信息实时更新功能的技术实现细节
 - [天气图标修复说明](./WEATHER_ICON_FIX.md) - 天气图标显示问题的详细分析和解决方案
 - [天气数据修复说明](./WEATHER_DATA_FIX.md) - 天气数据加载问题的详细分析和解决方案
 - [验证指南](./VERIFICATION_GUIDE.md) - 快速验证天气数据是否正常加载
