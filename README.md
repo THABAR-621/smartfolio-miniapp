@@ -2,6 +2,56 @@
 
 一款简洁明了的天气预报微信小程序，提供15天天气预报信息，集成智能AI助理功能，在气象灾害或气温骤变时提供贴心提醒。
 
+## 快速开始
+
+### 1. 克隆项目
+
+```bash
+git clone https://github.com/你的用户名/weather-miniprogram.git
+cd weather-miniprogram
+```
+
+### 2. 安装依赖
+
+```bash
+pnpm install
+```
+
+### 3. 配置环境变量
+
+复制 `.env.example` 文件为 `.env` 并填写实际的配置信息：
+
+```bash
+cp .env.example .env
+```
+
+然后编辑 `.env` 文件，填写以下信息：
+
+- `TARO_APP_SUPABASE_URL`: Supabase 项目 URL（在 Supabase 控制台获取）
+- `TARO_APP_SUPABASE_ANON_KEY`: Supabase 匿名密钥（在 Supabase 控制台获取）
+- `TARO_APP_NAME`: 应用名称（默认：天气通）
+- `TARO_APP_APP_ID`: 应用 ID（由系统生成）
+
+### 4. 运行项目
+
+```bash
+# 微信小程序
+pnpm run dev:weapp
+
+# H5
+pnpm run dev:h5
+```
+
+### 5. 构建项目
+
+```bash
+# 微信小程序
+pnpm run build:weapp
+
+# H5
+pnpm run build:h5
+```
+
 ## 项目特点
 
 - 🌤️ **15天天气预报** - 提供详细的15天天气预报信息
@@ -355,7 +405,8 @@ APP_ID: app-8cd2jaffrojl
 ## 相关文档
 
 - [用户指南](./USER_GUIDE.md) - 详细的功能使用说明
-- [用户信息同步完整实现](./USER_INFO_SYNC_COMPLETE.md) - 用户信息实时同步功能的完整实现说明 ⭐
+- [GitHub 上传指南](./GITHUB_UPLOAD_GUIDE.md) - 如何将代码上传到 GitHub ⭐
+- [用户信息同步完整实现](./USER_INFO_SYNC_COMPLETE.md) - 用户信息实时同步功能的完整实现说明
 - [用户信息同步测试指南](./USER_INFO_SYNC_TEST.md) - 用户信息实时更新功能的完整测试步骤
 - [用户信息更新说明](./USER_INFO_UPDATE_FIX.md) - 用户信息实时更新功能的技术实现细节
 - [天气图标修复说明](./WEATHER_ICON_FIX.md) - 天气图标显示问题的详细分析和解决方案
