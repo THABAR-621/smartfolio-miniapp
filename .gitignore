@@ -3,56 +3,19 @@ project.config.json
 project.private.config.json
 miniprogram_npm/
 node_modules/
-
-# 系统临时文件
+# 环境配置（含敏感信息，必忽略）
+.env
+.env.*
+# 系统垃圾文件
 .DS_Store
 Thumbs.db
-
-# 演示视频/大文件（若仓库单独存储，可忽略）
-# demo.mp4
-
-# 环境变量文件（包含敏感信息）
-.env
-.env.local
-.env*.local
-
-# 构建输出
-dist/
-deploy_versions/
-.temp/
-.rn_temp/
-.swc
-output/
-
-# Logs
-logs
-*.log
-npm-debug.log*
-pnpm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-lerna-debug.log*
-
-# IDEs and editors
-/.idea
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
-*.code-workspace
+# 编辑器配置文件
 .vscode/
-
-# local env files
-*.rest
-*.http
-
-# 上传沙盒服务的zip
-project.zip
-taro-weapp-template.tar
-
-# 其他
-.sync
-history/*.json
-.vite_cache
+.idea/
+# 秒哒生成的临时文件
+miaoda_*
+temp/
+# 大文件/测试文件
+demo.mp4
+*.zip
+*.log
